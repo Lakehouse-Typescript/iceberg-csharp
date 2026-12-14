@@ -1,0 +1,85 @@
+name: Verify
+
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: verify-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  build:
+    name: Build, test and install (${{ matrix.os }})
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 20
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, windows-latest, macos-latest]
+    env:
+      ICEBERG_CI_VERSION: 0.0.0-ci
+    steps:
+      - uses: actions/checkout@9c091bb21b7c1d1991bb908d89e4e9dddfe3e0 # v7.0.0
+      - uses: actions/setup-dotnet@a98b56852c35b8e3190ac28c8c2271da59106c68 # v6.0.0
+        with:
+          global-json-file: global.json
+      - uses: actions/setup-python@a309ff8b426b58ec0e2a45f0f869d46889d02405 # v6.2.0
+        with:
+          python-version: '3.12'
+      - name: Restore
+        run: dotnet restore Iceberg.slnx
+      - name: Build
+        run: dotnet build Iceberg.slnx -c Release --no-restore -p:Version=${{ env.ICEBERG_CI_VERSION }}
+      - name: Test
+        run: dotnet test Iceberg.slnx -c Release --no-build
+      - name: Pack
+        run: dotnet pack Iceberg.slnx -c Release --no-build -p:Version=${{ env.ICEBERG_CI_VERSION }} -o artifacts/packages
+      - name: Verify package installation
+        run: python tools/verify_packages.py artifacts/packages ${{ env.ICEBERG_CI_VERSION }}
+
+  rest-s3:
+    name: Apache REST and S3 integration
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    services:
+      s3:
+        image: motoserver/moto@sha256:344e076f31ad1f5ff1ec4492f741e7d42911d1c7a1ef9b1590f56c340b968513 # 5.2.6
+        ports:
+          - 5000:5000
+      catalog:
+        image: apache/iceberg-rest-fixture@sha256:87acc8ab55925152fb35ce14909f3a0683abc4c5425739266d023c36d9346d8f
+        ports:
+          - 8181:8181
+        env:
+          CATALOG_REST_PORT: 8181
+          CATALOG_WAREHOUSE: s3://iceberg-dotnet-integration/warehouse
+          CATALOG_IO__IMPL: org.apache.iceberg.aws.s3.S3FileIO
+          CATALOG_CLIENT_REGION: us-east-1
+          CATALOG_S3_ENDPOINT: http://s3:5000
+          CATALOG_S3_PATH__STYLE__ACCESS: 'true'
+          CATALOG_S3_ACCESS__KEY__ID: iceberg-test-key
+          CATALOG_S3_SECRET__ACCESS__KEY: iceberg-test-secret
+    env:
+      ICEBERG_REST_TEST_ENDPOINT: http://127.0.0.1:8181
+      ICEBERG_S3_TEST_ENDPOINT: http://127.0.0.1:5000
+      ICEBERG_S3_TEST_BUCKET: iceberg-dotnet-integration
+    steps:
+      - uses: actions/checkout@9c091bb21b7c1d1991bb908d89e4e9dddfe3e0 # v7.0.0
+      - uses: actions/setup-dotnet@a98b56852c35b8e3190ac28c8c2271da59106c68 # v6.0.0
+        with:
+          global-json-file: global.json
+      - name: Prepare test warehouse
+        run: |
+          curl --fail --silent --show-error --retry 10 --retry-connrefused --max-time 5 \
+            -X PUT "$ICEBERG_S3_TEST_ENDPOINT/$ICEBERG_S3_TEST_BUCKET"
+          curl --fail --silent --show-error --retry 10 --retry-connrefused --max-time 5 \
+            "$ICEBERG_REST_TEST_ENDPOINT/v1/config" -o /dev/null
+      - name: Test against the services
+        run: >-
+          dotnet test tests/Iceberg.Integration.Tests -c Release
+          --filter 'FullyQualifiedName~RestCatalogIntegrationTests|FullyQualifiedName~S3FileIOIntegrationTests'

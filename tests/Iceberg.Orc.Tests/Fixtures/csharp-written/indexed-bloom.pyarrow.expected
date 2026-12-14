@@ -1,0 +1,10 @@
+# rows=3000
+# sha256=3452c13e3126465abf9bd7fc2817b63b9d39d322f8fda93cd6f6308993642eea
+# attr id: iceberg.id=1;iceberg.long-type=LONG;iceberg.required=true
+# attr name: iceberg.id=2;iceberg.required=false
+# attr amount: iceberg.id=3;iceberg.required=false
+# attr score: iceberg.id=4;iceberg.required=false
+# attr ts: iceberg.id=5;iceberg.required=false;iceberg.timestamp-unit=MICROS
+# attr day: iceberg.id=6;iceberg.required=false
+# attr uid: iceberg.binary-type=UUID;iceberg.id=7;iceberg.required=false
+# attr plain: iceberg.id=8;iceberg.required=false

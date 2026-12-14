@@ -1,0 +1,6 @@
+# rows=100
+# sha256=82ecc9eadc9f00f9048631afe7b8d9123c9e3567cb474f512b888bf60c197d89
+# attr id: iceberg.id=1;iceberg.required=true
+# attr v: iceberg.id=2;iceberg.required=false;iceberg.struct-type=VARIANT
+# attr geom: iceberg.binary-type=GEOMETRY;iceberg.id=3;iceberg.required=false
+# attr geog: iceberg.binary-type=GEOGRAPHY;iceberg.id=4;iceberg.required=false

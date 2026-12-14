@@ -1,0 +1,20 @@
+﻿<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <AssemblyName>iceberg-cs</AssemblyName>
+    <RootNamespace>Iceberg.Cli</RootNamespace>
+    <PackageId>iceberg-cs</PackageId>
+    <PackAsTool>true</PackAsTool>
+    <ToolCommandName>iceberg-cs</ToolCommandName>
+    <Description>Inspect Apache Iceberg tables and read their rows from the command line.</Description>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\Iceberg\Iceberg.csproj" />
+    <ProjectReference Include="..\Iceberg.Orc\Iceberg.Orc.csproj" />
+    <ProjectReference Include="..\Iceberg.Parquet\Iceberg.Parquet.csproj" />
+    <ProjectReference Include="..\Iceberg.Puffin\Iceberg.Puffin.csproj" />
+  </ItemGroup>
+
+</Project>

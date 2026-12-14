@@ -1,0 +1,7 @@
+apache-TestOrcFile.testTimestamp.orc: ArrowNotImplementedError: Only ORC files with a top-level struct can be handled
+apache-TestOrcFile.testWithoutCompressionBlockSize.orc: ArrowNotImplementedError: Only ORC files with a top-level struct can be handled
+apache-orc-brotli.orc: ArrowNotImplementedError: Unknown compression codec 6
+current-spatial-collection.orc: ArrowTypeError: Unknown Orc type kind: geometry()
+current-spatial-shapes.orc: ArrowTypeError: Unknown Orc type kind: geometry()
+current-spatial.orc: ArrowTypeError: Unknown Orc type kind: geometry(EPSG:3857)
+go-root.orc: ArrowNotImplementedError: Only ORC files with a top-level struct can be handled

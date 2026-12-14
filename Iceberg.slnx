@@ -1,0 +1,17 @@
+<Solution>
+  <Folder Name="/src/">
+    <Project Path="src/Iceberg.Cli/Iceberg.Cli.csproj" />
+    <Project Path="src/Iceberg.Orc/Iceberg.Orc.csproj" />
+    <Project Path="src/Iceberg.Parquet/Iceberg.Parquet.csproj" />
+    <Project Path="src/Iceberg.Puffin/Iceberg.Puffin.csproj" />
+    <Project Path="src/Iceberg.S3/Iceberg.S3.csproj" />
+    <Project Path="src/Iceberg/Iceberg.csproj" />
+  </Folder>
+  <Folder Name="/tests/">
+    <Project Path="tests/Iceberg.Integration.Tests/Iceberg.Integration.Tests.csproj" />
+    <Project Path="tests/Iceberg.Orc.Tests/Iceberg.Orc.Tests.csproj" />
+    <Project Path="tests/Iceberg.Parquet.Tests/Iceberg.Parquet.Tests.csproj" />
+    <Project Path="tests/Iceberg.Puffin.Tests/Iceberg.Puffin.Tests.csproj" />
+    <Project Path="tests/Iceberg.Tests/Iceberg.Tests.csproj" />
+  </Folder>
+</Solution>

@@ -1,0 +1,92 @@
+[
+  {
+    "name": "linked-64k",
+    "data": {
+      "text": 8000
+    },
+    "length": 437652,
+    "sha256": "a41e1870d93fb64f938483639e50aedfa60f557d128e35e35ea3353b7b717c25"
+  },
+  {
+    "name": "independent-block-checksum",
+    "data": {
+      "text": 3000
+    },
+    "length": 163428,
+    "sha256": "e3e65e96f54487d99a71d9ccc1b92e86a2e8d9f01e1450c19550edaa78f19987"
+  },
+  {
+    "name": "no-content-size",
+    "data": {
+      "text": 5000
+    },
+    "length": 273117,
+    "sha256": "e7e7713a4a454988d3fba1f11d0822e5fefe07429185d9a688cc787a03b7e2d7"
+  },
+  {
+    "name": "incompressible",
+    "data": {
+      "random": 70000
+    },
+    "length": 70000,
+    "sha256": "6387927a08554131921ce031b30f5f4a453a1816b974dc2309945e907a69a667"
+  },
+  {
+    "name": "empty",
+    "data": {
+      "text": 0
+    },
+    "length": 0,
+    "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+  },
+  {
+    "name": "dict-id-linked",
+    "data": {
+      "text": 5000
+    },
+    "length": 273117,
+    "dictionary": true,
+    "dict_id": 12648430,
+    "sha256": "e7e7713a4a454988d3fba1f11d0822e5fefe07429185d9a688cc787a03b7e2d7"
+  },
+  {
+    "name": "dict-id-independent-block-checksum",
+    "data": {
+      "text": 5000
+    },
+    "length": 273117,
+    "dictionary": true,
+    "dict_id": 7,
+    "sha256": "e7e7713a4a454988d3fba1f11d0822e5fefe07429185d9a688cc787a03b7e2d7"
+  },
+  {
+    "name": "dict-no-id-1mb",
+    "data": {
+      "text": 20000
+    },
+    "length": 1105794,
+    "dictionary": true,
+    "dict_id": 0,
+    "sha256": "b3c96179e8cded6ca4b614094d6b408990146391f9cacce92871484d1713d3fc"
+  },
+  {
+    "name": "multi-frame",
+    "length": 31969,
+    "sha256": "aad287f7fdb7963b54dfa882d18b61707d238fee34166593caf611a412ab2f9d",
+    "stream": true
+  },
+  {
+    "name": "legacy",
+    "data": {
+      "text": 2000
+    },
+    "length": 108581,
+    "stream": true,
+    "sha256": "f97af2f742c1d5d9b1b9f2aad51dff25a11b9fb1dae9b25adcb20ffa91e1e2c3"
+  },
+  {
+    "name": "compressed-footer-linked.puffin",
+    "length": 222434,
+    "sha256": "6f359aa6e5cce4eaa03d05c0e4dc2c9e225f372da7a56ed6fcb9577d48dea948"
+  }
+]

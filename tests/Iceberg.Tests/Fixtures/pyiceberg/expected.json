@@ -1,0 +1,1040 @@
+{
+  "pyiceberg_version": "0.12.0",
+  "warehouse": "file:///home/max/.config/Claude/scratch-workspaces/6ce6c75d-8f91-4c85-863a-7a599391ef92/76015f60-70ac-4971-b6f0-91641c7d0a23/scratch-2026-11-24-33398c/iceberg-csharp/tests/Iceberg.Tests/Fixtures/pyiceberg/warehouse",
+  "tables": {
+    "events": {
+      "metadata": "warehouse/db/events/metadata/00008-e48f778d-0b79-48e3-a54b-455b3042e0fd.metadata.json",
+      "format_version": 2,
+      "current_snapshot_id": 2840593492067859089,
+      "snapshots": [
+        5422751804771583918,
+        716829735812594564,
+        8874844298308940352,
+        6794251697443607846,
+        2840593492067859089
+      ],
+      "refs": {
+        "main": 2840593492067859089,
+        "before-deletes": 716829735812594564,
+        "audit": 5422751804771583918
+      },
+      "total_records": 9,
+      "schema_ids": [
+        0,
+        1
+      ],
+      "scans": [
+        {
+          "snapshot_id": 5422751804771583918,
+          "filter": [],
+          "files": [
+            "warehouse/db/events/data/category=alpha/event_ts_day=2024-01-01/00000-0-d73f103c-55e8-4074-97e3-c94b20b02b1e.parquet",
+            "warehouse/db/events/data/category=beta/event_ts_day=2024-01-01/00000-1-d73f103c-55e8-4074-97e3-c94b20b02b1e.parquet",
+            "warehouse/db/events/data/category=beta/event_ts_day=2024-01-02/00000-2-d73f103c-55e8-4074-97e3-c94b20b02b1e.parquet",
+            "warehouse/db/events/data/category=gamma/event_ts_day=2024-01-02/00000-3-d73f103c-55e8-4074-97e3-c94b20b02b1e.parquet"
+          ],
+          "matching_rows": 5
+        },
+        {
+          "snapshot_id": 5422751804771583918,
+          "filter": [
+            [
+              "category",
+              "=",
+              "alpha"
+            ]
+          ],
+          "files": [
+            "warehouse/db/events/data/category=alpha/event_ts_day=2024-01-01/00000-0-d73f103c-55e8-4074-97e3-c94b20b02b1e.parquet"
+          ],
+          "matching_rows": 2
+        },
+        {
+          "snapshot_id": 5422751804771583918,
+          "filter": [
+            [
+              "category",
+              "!=",
+              "alpha"
+            ]
+          ],
+          "files": [
+            "warehouse/db/events/data/category=beta/event_ts_day=2024-01-01/00000-1-d73f103c-55e8-4074-97e3-c94b20b02b1e.parquet",
+            "warehouse/db/events/data/category=beta/event_ts_day=2024-01-02/00000-2-d73f103c-55e8-4074-97e3-c94b20b02b1e.parquet",
+            "warehouse/db/events/data/category=gamma/event_ts_day=2024-01-02/00000-3-d73f103c-55e8-4074-97e3-c94b20b02b1e.parquet"
+          ],
+          "matching_rows": 3
+        },
+        {
+          "snapshot_id": 5422751804771583918,
+          "filter": [
+            [
+              "category",
+              "^=",
+              "de"
+            ]
+          ],
+          "files": [],
+          "matching_rows": 0
+        },
+        {
+          "snapshot_id": 5422751804771583918,
+          "filter": [
+            [
+              "category",
+              "in",
+              [
+                "beta",
+                "epsilon"
+              ]
+            ]
+          ],
+          "files": [
+            "warehouse/db/events/data/category=beta/event_ts_day=2024-01-01/00000-1-d73f103c-55e8-4074-97e3-c94b20b02b1e.parquet",
+            "warehouse/db/events/data/category=beta/event_ts_day=2024-01-02/00000-2-d73f103c-55e8-4074-97e3-c94b20b02b1e.parquet"
+          ],
+          "matching_rows": 2
+        },
+        {
+          "snapshot_id": 5422751804771583918,
+          "filter": [
+            [
+              "category",
+              "is_null",
+              null
+            ]
+          ],
+          "files": [],
+          "matching_rows": 0
+        },
+        {
+          "snapshot_id": 5422751804771583918,
+          "filter": [
+            [
+              "event_ts",
+              ">=",
+              "2024-01-03T00:00:00"
+            ]
+          ],
+          "files": [],
+          "matching_rows": 0
+        },
+        {
+          "snapshot_id": 5422751804771583918,
+          "filter": [
+            [
+              "event_ts",
+              "<",
+              "2024-01-02T00:00:00"
+            ]
+          ],
+          "files": [
+            "warehouse/db/events/data/category=alpha/event_ts_day=2024-01-01/00000-0-d73f103c-55e8-4074-97e3-c94b20b02b1e.parquet",
+            "warehouse/db/events/data/category=beta/event_ts_day=2024-01-01/00000-1-d73f103c-55e8-4074-97e3-c94b20b02b1e.parquet"
+          ],
+          "matching_rows": 3
+        },
+        {
+          "snapshot_id": 5422751804771583918,
+          "filter": [
+            [
+              "id",
+              ">",
+              150
+            ]
+          ],
+          "files": [],
+          "matching_rows": 0
+        },
+        {
+          "snapshot_id": 5422751804771583918,
+          "filter": [
+            [
+              "id",
+              "=",
+              101
+            ]
+          ],
+          "files": [],
+          "matching_rows": 0
+        },
+        {
+          "snapshot_id": 5422751804771583918,
+          "filter": [
+            [
+              "score",
+              ">",
+              15.0
+            ]
+          ],
+          "files": [],
+          "matching_rows": 0
+        },
+        {
+          "snapshot_id": 5422751804771583918,
+          "filter": [
+            [
+              "category",
+              "=",
+              "alpha"
+            ],
+            [
+              "event_ts",
+              "<",
+              "2024-01-03T00:00:00"
+            ]
+          ],
+          "files": [
+            "warehouse/db/events/data/category=alpha/event_ts_day=2024-01-01/00000-0-d73f103c-55e8-4074-97e3-c94b20b02b1e.parquet"
+          ],
+          "matching_rows": 2
+        },
+        {
+          "snapshot_id": 716829735812594564,
+          "filter": [],
+          "files": [
+            "warehouse/db/events/data/category=alpha/event_ts_day=2024-01-01/00000-0-d73f103c-55e8-4074-97e3-c94b20b02b1e.parquet",
+            "warehouse/db/events/data/category=alpha/event_ts_day=2024-01-03/00000-0-68adbb8f-9043-48c6-ab2b-532e25688702.parquet",
+            "warehouse/db/events/data/category=beta/event_ts_day=2024-01-01/00000-1-d73f103c-55e8-4074-97e3-c94b20b02b1e.parquet",
+            "warehouse/db/events/data/category=beta/event_ts_day=2024-01-02/00000-2-d73f103c-55e8-4074-97e3-c94b20b02b1e.parquet",
+            "warehouse/db/events/data/category=delta/event_ts_day=2024-01-03/00000-1-68adbb8f-9043-48c6-ab2b-532e25688702.parquet",
+            "warehouse/db/events/data/category=delta/event_ts_day=2024-01-04/00000-2-68adbb8f-9043-48c6-ab2b-532e25688702.parquet",
+            "warehouse/db/events/data/category=gamma/event_ts_day=2024-01-02/00000-3-d73f103c-55e8-4074-97e3-c94b20b02b1e.parquet",
+            "warehouse/db/events/data/category=null/event_ts_day=2024-01-04/00000-3-68adbb8f-9043-48c6-ab2b-532e25688702.parquet"
+          ],
+          "matching_rows": 9
+        },
+        {
+          "snapshot_id": 716829735812594564,
+          "filter": [
+            [
+              "category",
+              "=",
+              "alpha"
+            ]
+          ],
+          "files": [
+            "warehouse/db/events/data/category=alpha/event_ts_day=2024-01-01/00000-0-d73f103c-55e8-4074-97e3-c94b20b02b1e.parquet",
+            "warehouse/db/events/data/category=alpha/event_ts_day=2024-01-03/00000-0-68adbb8f-9043-48c6-ab2b-532e25688702.parquet"
+          ],
+          "matching_rows": 3
+        },
+        {
+          "snapshot_id": 716829735812594564,
+          "filter": [
+            [
+              "category",
+              "!=",
+              "alpha"
+            ]
+          ],
+          "files": [
+            "warehouse/db/events/data/category=beta/event_ts_day=2024-01-01/00000-1-d73f103c-55e8-4074-97e3-c94b20b02b1e.parquet",
+            "warehouse/db/events/data/category=beta/event_ts_day=2024-01-02/00000-2-d73f103c-55e8-4074-97e3-c94b20b02b1e.parquet",
+            "warehouse/db/events/data/category=delta/event_ts_day=2024-01-03/00000-1-68adbb8f-9043-48c6-ab2b-532e25688702.parquet",
+            "warehouse/db/events/data/category=delta/event_ts_day=2024-01-04/00000-2-68adbb8f-9043-48c6-ab2b-532e25688702.parquet",
+            "warehouse/db/events/data/category=gamma/event_ts_day=2024-01-02/00000-3-d73f103c-55e8-4074-97e3-c94b20b02b1e.parquet",
+            "warehouse/db/events/data/category=null/event_ts_day=2024-01-04/00000-3-68adbb8f-9043-48c6-ab2b-532e25688702.parquet"
+          ],
+          "matching_rows": 5
+        },
+        {
+          "snapshot_id": 716829735812594564,
+          "filter": [
+            [
+              "category",
+              "^=",
+              "de"
+            ]
+          ],
+          "files": [
+            "warehouse/db/events/data/category=delta/event_ts_day=2024-01-03/00000-1-68adbb8f-9043-48c6-ab2b-532e25688702.parquet",
+            "warehouse/db/events/data/category=delta/event_ts_day=2024-01-04/00000-2-68adbb8f-9043-48c6-ab2b-532e25688702.parquet"
+          ],
+          "matching_rows": 2
+        },
+        {
+          "snapshot_id": 716829735812594564,
+          "filter": [
+            [
+              "category",
+              "in",
+              [
+                "beta",
+                "epsilon"
+              ]
+            ]
+          ],
+          "files": [
+            "warehouse/db/events/data/category=beta/event_ts_day=2024-01-01/00000-1-d73f103c-55e8-4074-97e3-c94b20b02b1e.parquet",
+            "warehouse/db/events/data/category=beta/event_ts_day=2024-01-02/00000-2-d73f103c-55e8-4074-97e3-c94b20b02b1e.parquet"
+          ],
+          "matching_rows": 2
+        },
+        {
+          "snapshot_id": 716829735812594564,
+          "filter": [
+            [
+              "category",
+              "is_null",
+              null
+            ]
+          ],
+          "files": [
+            "warehouse/db/events/data/category=null/event_ts_day=2024-01-04/00000-3-68adbb8f-9043-48c6-ab2b-532e25688702.parquet"
+          ],
+          "matching_rows": 1
+        },
+        {
+          "snapshot_id": 716829735812594564,
+          "filter": [
+            [
+              "event_ts",
+              ">=",
+              "2024-01-03T00:00:00"
+            ]
+          ],
+          "files": [
+            "warehouse/db/events/data/category=alpha/event_ts_day=2024-01-03/00000-0-68adbb8f-9043-48c6-ab2b-532e25688702.parquet",
+            "warehouse/db/events/data/category=delta/event_ts_day=2024-01-03/00000-1-68adbb8f-9043-48c6-ab2b-532e25688702.parquet",
+            "warehouse/db/events/data/category=delta/event_ts_day=2024-01-04/00000-2-68adbb8f-9043-48c6-ab2b-532e25688702.parquet",
+            "warehouse/db/events/data/category=null/event_ts_day=2024-01-04/00000-3-68adbb8f-9043-48c6-ab2b-532e25688702.parquet"
+          ],
+          "matching_rows": 4
+        },
+        {
+          "snapshot_id": 716829735812594564,
+          "filter": [
+            [
+              "event_ts",
+              "<",
+              "2024-01-02T00:00:00"
+            ]
+          ],
+          "files": [
+            "warehouse/db/events/data/category=alpha/event_ts_day=2024-01-01/00000-0-d73f103c-55e8-4074-97e3-c94b20b02b1e.parquet",
+            "warehouse/db/events/data/category=beta/event_ts_day=2024-01-01/00000-1-d73f103c-55e8-4074-97e3-c94b20b02b1e.parquet"
+          ],
+          "matching_rows": 3
+        },
+        {
+          "snapshot_id": 716829735812594564,
+          "filter": [
+            [
+              "id",
+              ">",
+              150
+            ]
+          ],
+          "files": [],
+          "matching_rows": 0
+        },
+        {
+          "snapshot_id": 716829735812594564,
+          "filter": [
+            [
+              "id",
+              "=",
+              101
+            ]
+          ],
+          "files": [
+            "warehouse/db/events/data/category=delta/event_ts_day=2024-01-03/00000-1-68adbb8f-9043-48c6-ab2b-532e25688702.parquet"
+          ],
+          "matching_rows": 1
+        },
+        {
+          "snapshot_id": 716829735812594564,
+          "filter": [
+            [
+              "score",
+              ">",
+              15.0
+            ]
+          ],
+          "files": [
+            "warehouse/db/events/data/category=delta/event_ts_day=2024-01-03/00000-1-68adbb8f-9043-48c6-ab2b-532e25688702.parquet",
+            "warehouse/db/events/data/category=null/event_ts_day=2024-01-04/00000-3-68adbb8f-9043-48c6-ab2b-532e25688702.parquet"
+          ],
+          "matching_rows": 2
+        },
+        {
+          "snapshot_id": 716829735812594564,
+          "filter": [
+            [
+              "category",
+              "=",
+              "alpha"
+            ],
+            [
+              "event_ts",
+              "<",
+              "2024-01-03T00:00:00"
+            ]
+          ],
+          "files": [
+            "warehouse/db/events/data/category=alpha/event_ts_day=2024-01-01/00000-0-d73f103c-55e8-4074-97e3-c94b20b02b1e.parquet"
+          ],
+          "matching_rows": 2
+        },
+        {
+          "snapshot_id": 8874844298308940352,
+          "filter": [],
+          "files": [
+            "warehouse/db/events/data/category=alpha/event_ts_day=2024-01-01/00000-0-d73f103c-55e8-4074-97e3-c94b20b02b1e.parquet",
+            "warehouse/db/events/data/category=alpha/event_ts_day=2024-01-03/00000-0-68adbb8f-9043-48c6-ab2b-532e25688702.parquet",
+            "warehouse/db/events/data/category=beta/event_ts_day=2024-01-01/00000-1-d73f103c-55e8-4074-97e3-c94b20b02b1e.parquet",
+            "warehouse/db/events/data/category=beta/event_ts_day=2024-01-02/00000-2-d73f103c-55e8-4074-97e3-c94b20b02b1e.parquet",
+            "warehouse/db/events/data/category=delta/event_ts_day=2024-01-03/00000-1-68adbb8f-9043-48c6-ab2b-532e25688702.parquet",
+            "warehouse/db/events/data/category=delta/event_ts_day=2024-01-04/00000-2-68adbb8f-9043-48c6-ab2b-532e25688702.parquet",
+            "warehouse/db/events/data/category=null/event_ts_day=2024-01-04/00000-3-68adbb8f-9043-48c6-ab2b-532e25688702.parquet"
+          ],
+          "matching_rows": 8
+        },
+        {
+          "snapshot_id": 8874844298308940352,
+          "filter": [
+            [
+              "category",
+              "=",
+              "alpha"
+            ]
+          ],
+          "files": [
+            "warehouse/db/events/data/category=alpha/event_ts_day=2024-01-01/00000-0-d73f103c-55e8-4074-97e3-c94b20b02b1e.parquet",
+            "warehouse/db/events/data/category=alpha/event_ts_day=2024-01-03/00000-0-68adbb8f-9043-48c6-ab2b-532e25688702.parquet"
+          ],
+          "matching_rows": 3
+        },
+        {
+          "snapshot_id": 8874844298308940352,
+          "filter": [
+            [
+              "category",
+              "!=",
+              "alpha"
+            ]
+          ],
+          "files": [
+            "warehouse/db/events/data/category=beta/event_ts_day=2024-01-01/00000-1-d73f103c-55e8-4074-97e3-c94b20b02b1e.parquet",
+            "warehouse/db/events/data/category=beta/event_ts_day=2024-01-02/00000-2-d73f103c-55e8-4074-97e3-c94b20b02b1e.parquet",
+            "warehouse/db/events/data/category=delta/event_ts_day=2024-01-03/00000-1-68adbb8f-9043-48c6-ab2b-532e25688702.parquet",
+            "warehouse/db/events/data/category=delta/event_ts_day=2024-01-04/00000-2-68adbb8f-9043-48c6-ab2b-532e25688702.parquet",
+            "warehouse/db/events/data/category=null/event_ts_day=2024-01-04/00000-3-68adbb8f-9043-48c6-ab2b-532e25688702.parquet"
+          ],
+          "matching_rows": 4
+        },
+        {
+          "snapshot_id": 8874844298308940352,
+          "filter": [
+            [
+              "category",
+              "^=",
+              "de"
+            ]
+          ],
+          "files": [
+            "warehouse/db/events/data/category=delta/event_ts_day=2024-01-03/00000-1-68adbb8f-9043-48c6-ab2b-532e25688702.parquet",
+            "warehouse/db/events/data/category=delta/event_ts_day=2024-01-04/00000-2-68adbb8f-9043-48c6-ab2b-532e25688702.parquet"
+          ],
+          "matching_rows": 2
+        },
+        {
+          "snapshot_id": 8874844298308940352,
+          "filter": [
+            [
+              "category",
+              "in",
+              [
+                "beta",
+                "epsilon"
+              ]
+            ]
+          ],
+          "files": [
+            "warehouse/db/events/data/category=beta/event_ts_day=2024-01-01/00000-1-d73f103c-55e8-4074-97e3-c94b20b02b1e.parquet",
+            "warehouse/db/events/data/category=beta/event_ts_day=2024-01-02/00000-2-d73f103c-55e8-4074-97e3-c94b20b02b1e.parquet"
+          ],
+          "matching_rows": 2
+        },
+        {
+          "snapshot_id": 8874844298308940352,
+          "filter": [
+            [
+              "category",
+              "is_null",
+              null
+            ]
+          ],
+          "files": [
+            "warehouse/db/events/data/category=null/event_ts_day=2024-01-04/00000-3-68adbb8f-9043-48c6-ab2b-532e25688702.parquet"
+          ],
+          "matching_rows": 1
+        },
+        {
+          "snapshot_id": 8874844298308940352,
+          "filter": [
+            [
+              "event_ts",
+              ">=",
+              "2024-01-03T00:00:00"
+            ]
+          ],
+          "files": [
+            "warehouse/db/events/data/category=alpha/event_ts_day=2024-01-03/00000-0-68adbb8f-9043-48c6-ab2b-532e25688702.parquet",
+            "warehouse/db/events/data/category=delta/event_ts_day=2024-01-03/00000-1-68adbb8f-9043-48c6-ab2b-532e25688702.parquet",
+            "warehouse/db/events/data/category=delta/event_ts_day=2024-01-04/00000-2-68adbb8f-9043-48c6-ab2b-532e25688702.parquet",
+            "warehouse/db/events/data/category=null/event_ts_day=2024-01-04/00000-3-68adbb8f-9043-48c6-ab2b-532e25688702.parquet"
+          ],
+          "matching_rows": 4
+        },
+        {
+          "snapshot_id": 8874844298308940352,
+          "filter": [
+            [
+              "event_ts",
+              "<",
+              "2024-01-02T00:00:00"
+            ]
+          ],
+          "files": [
+            "warehouse/db/events/data/category=alpha/event_ts_day=2024-01-01/00000-0-d73f103c-55e8-4074-97e3-c94b20b02b1e.parquet",
+            "warehouse/db/events/data/category=beta/event_ts_day=2024-01-01/00000-1-d73f103c-55e8-4074-97e3-c94b20b02b1e.parquet"
+          ],
+          "matching_rows": 3
+        },
+        {
+          "snapshot_id": 8874844298308940352,
+          "filter": [
+            [
+              "id",
+              ">",
+              150
+            ]
+          ],
+          "files": [],
+          "matching_rows": 0
+        },
+        {
+          "snapshot_id": 8874844298308940352,
+          "filter": [
+            [
+              "id",
+              "=",
+              101
+            ]
+          ],
+          "files": [
+            "warehouse/db/events/data/category=delta/event_ts_day=2024-01-03/00000-1-68adbb8f-9043-48c6-ab2b-532e25688702.parquet"
+          ],
+          "matching_rows": 1
+        },
+        {
+          "snapshot_id": 8874844298308940352,
+          "filter": [
+            [
+              "score",
+              ">",
+              15.0
+            ]
+          ],
+          "files": [
+            "warehouse/db/events/data/category=delta/event_ts_day=2024-01-03/00000-1-68adbb8f-9043-48c6-ab2b-532e25688702.parquet",
+            "warehouse/db/events/data/category=null/event_ts_day=2024-01-04/00000-3-68adbb8f-9043-48c6-ab2b-532e25688702.parquet"
+          ],
+          "matching_rows": 2
+        },
+        {
+          "snapshot_id": 8874844298308940352,
+          "filter": [
+            [
+              "category",
+              "=",
+              "alpha"
+            ],
+            [
+              "event_ts",
+              "<",
+              "2024-01-03T00:00:00"
+            ]
+          ],
+          "files": [
+            "warehouse/db/events/data/category=alpha/event_ts_day=2024-01-01/00000-0-d73f103c-55e8-4074-97e3-c94b20b02b1e.parquet"
+          ],
+          "matching_rows": 2
+        },
+        {
+          "snapshot_id": 6794251697443607846,
+          "filter": [],
+          "files": [
+            "warehouse/db/events/data/category=alpha/event_ts_day=2024-01-01/00000-0-2fe53e85-01a0-4c05-a9be-236a6d8211cb.parquet",
+            "warehouse/db/events/data/category=alpha/event_ts_day=2024-01-03/00000-0-68adbb8f-9043-48c6-ab2b-532e25688702.parquet",
+            "warehouse/db/events/data/category=beta/event_ts_day=2024-01-01/00000-1-d73f103c-55e8-4074-97e3-c94b20b02b1e.parquet",
+            "warehouse/db/events/data/category=beta/event_ts_day=2024-01-02/00000-2-d73f103c-55e8-4074-97e3-c94b20b02b1e.parquet",
+            "warehouse/db/events/data/category=delta/event_ts_day=2024-01-03/00000-1-68adbb8f-9043-48c6-ab2b-532e25688702.parquet",
+            "warehouse/db/events/data/category=delta/event_ts_day=2024-01-04/00000-2-68adbb8f-9043-48c6-ab2b-532e25688702.parquet",
+            "warehouse/db/events/data/category=null/event_ts_day=2024-01-04/00000-3-68adbb8f-9043-48c6-ab2b-532e25688702.parquet"
+          ],
+          "matching_rows": 7
+        },
+        {
+          "snapshot_id": 6794251697443607846,
+          "filter": [
+            [
+              "category",
+              "=",
+              "alpha"
+            ]
+          ],
+          "files": [
+            "warehouse/db/events/data/category=alpha/event_ts_day=2024-01-01/00000-0-2fe53e85-01a0-4c05-a9be-236a6d8211cb.parquet",
+            "warehouse/db/events/data/category=alpha/event_ts_day=2024-01-03/00000-0-68adbb8f-9043-48c6-ab2b-532e25688702.parquet"
+          ],
+          "matching_rows": 2
+        },
+        {
+          "snapshot_id": 6794251697443607846,
+          "filter": [
+            [
+              "category",
+              "!=",
+              "alpha"
+            ]
+          ],
+          "files": [
+            "warehouse/db/events/data/category=beta/event_ts_day=2024-01-01/00000-1-d73f103c-55e8-4074-97e3-c94b20b02b1e.parquet",
+            "warehouse/db/events/data/category=beta/event_ts_day=2024-01-02/00000-2-d73f103c-55e8-4074-97e3-c94b20b02b1e.parquet",
+            "warehouse/db/events/data/category=delta/event_ts_day=2024-01-03/00000-1-68adbb8f-9043-48c6-ab2b-532e25688702.parquet",
+            "warehouse/db/events/data/category=delta/event_ts_day=2024-01-04/00000-2-68adbb8f-9043-48c6-ab2b-532e25688702.parquet",
+            "warehouse/db/events/data/category=null/event_ts_day=2024-01-04/00000-3-68adbb8f-9043-48c6-ab2b-532e25688702.parquet"
+          ],
+          "matching_rows": 4
+        },
+        {
+          "snapshot_id": 6794251697443607846,
+          "filter": [
+            [
+              "category",
+              "^=",
+              "de"
+            ]
+          ],
+          "files": [
+            "warehouse/db/events/data/category=delta/event_ts_day=2024-01-03/00000-1-68adbb8f-9043-48c6-ab2b-532e25688702.parquet",
+            "warehouse/db/events/data/category=delta/event_ts_day=2024-01-04/00000-2-68adbb8f-9043-48c6-ab2b-532e25688702.parquet"
+          ],
+          "matching_rows": 2
+        },
+        {
+          "snapshot_id": 6794251697443607846,
+          "filter": [
+            [
+              "category",
+              "in",
+              [
+                "beta",
+                "epsilon"
+              ]
+            ]
+          ],
+          "files": [
+            "warehouse/db/events/data/category=beta/event_ts_day=2024-01-01/00000-1-d73f103c-55e8-4074-97e3-c94b20b02b1e.parquet",
+            "warehouse/db/events/data/category=beta/event_ts_day=2024-01-02/00000-2-d73f103c-55e8-4074-97e3-c94b20b02b1e.parquet"
+          ],
+          "matching_rows": 2
+        },
+        {
+          "snapshot_id": 6794251697443607846,
+          "filter": [
+            [
+              "category",
+              "is_null",
+              null
+            ]
+          ],
+          "files": [
+            "warehouse/db/events/data/category=null/event_ts_day=2024-01-04/00000-3-68adbb8f-9043-48c6-ab2b-532e25688702.parquet"
+          ],
+          "matching_rows": 1
+        },
+        {
+          "snapshot_id": 6794251697443607846,
+          "filter": [
+            [
+              "event_ts",
+              ">=",
+              "2024-01-03T00:00:00"
+            ]
+          ],
+          "files": [
+            "warehouse/db/events/data/category=alpha/event_ts_day=2024-01-03/00000-0-68adbb8f-9043-48c6-ab2b-532e25688702.parquet",
+            "warehouse/db/events/data/category=delta/event_ts_day=2024-01-03/00000-1-68adbb8f-9043-48c6-ab2b-532e25688702.parquet",
+            "warehouse/db/events/data/category=delta/event_ts_day=2024-01-04/00000-2-68adbb8f-9043-48c6-ab2b-532e25688702.parquet",
+            "warehouse/db/events/data/category=null/event_ts_day=2024-01-04/00000-3-68adbb8f-9043-48c6-ab2b-532e25688702.parquet"
+          ],
+          "matching_rows": 4
+        },
+        {
+          "snapshot_id": 6794251697443607846,
+          "filter": [
+            [
+              "event_ts",
+              "<",
+              "2024-01-02T00:00:00"
+            ]
+          ],
+          "files": [
+            "warehouse/db/events/data/category=alpha/event_ts_day=2024-01-01/00000-0-2fe53e85-01a0-4c05-a9be-236a6d8211cb.parquet",
+            "warehouse/db/events/data/category=beta/event_ts_day=2024-01-01/00000-1-d73f103c-55e8-4074-97e3-c94b20b02b1e.parquet"
+          ],
+          "matching_rows": 2
+        },
+        {
+          "snapshot_id": 6794251697443607846,
+          "filter": [
+            [
+              "id",
+              ">",
+              150
+            ]
+          ],
+          "files": [],
+          "matching_rows": 0
+        },
+        {
+          "snapshot_id": 6794251697443607846,
+          "filter": [
+            [
+              "id",
+              "=",
+              101
+            ]
+          ],
+          "files": [
+            "warehouse/db/events/data/category=delta/event_ts_day=2024-01-03/00000-1-68adbb8f-9043-48c6-ab2b-532e25688702.parquet"
+          ],
+          "matching_rows": 1
+        },
+        {
+          "snapshot_id": 6794251697443607846,
+          "filter": [
+            [
+              "score",
+              ">",
+              15.0
+            ]
+          ],
+          "files": [
+            "warehouse/db/events/data/category=delta/event_ts_day=2024-01-03/00000-1-68adbb8f-9043-48c6-ab2b-532e25688702.parquet",
+            "warehouse/db/events/data/category=null/event_ts_day=2024-01-04/00000-3-68adbb8f-9043-48c6-ab2b-532e25688702.parquet"
+          ],
+          "matching_rows": 2
+        },
+        {
+          "snapshot_id": 6794251697443607846,
+          "filter": [
+            [
+              "category",
+              "=",
+              "alpha"
+            ],
+            [
+              "event_ts",
+              "<",
+              "2024-01-03T00:00:00"
+            ]
+          ],
+          "files": [
+            "warehouse/db/events/data/category=alpha/event_ts_day=2024-01-01/00000-0-2fe53e85-01a0-4c05-a9be-236a6d8211cb.parquet"
+          ],
+          "matching_rows": 1
+        },
+        {
+          "snapshot_id": 2840593492067859089,
+          "filter": [],
+          "files": [
+            "warehouse/db/events/data/category=alpha/event_ts_day=2024-01-01/00000-0-2fe53e85-01a0-4c05-a9be-236a6d8211cb.parquet",
+            "warehouse/db/events/data/category=alpha/event_ts_day=2024-01-03/00000-0-68adbb8f-9043-48c6-ab2b-532e25688702.parquet",
+            "warehouse/db/events/data/category=alpha/event_ts_day=2024-01-05/00000-1-1b4f4c5b-5fdc-4446-b5cb-f96726ef15f6.parquet",
+            "warehouse/db/events/data/category=beta/event_ts_day=2024-01-01/00000-1-d73f103c-55e8-4074-97e3-c94b20b02b1e.parquet",
+            "warehouse/db/events/data/category=beta/event_ts_day=2024-01-02/00000-2-d73f103c-55e8-4074-97e3-c94b20b02b1e.parquet",
+            "warehouse/db/events/data/category=delta/event_ts_day=2024-01-03/00000-1-68adbb8f-9043-48c6-ab2b-532e25688702.parquet",
+            "warehouse/db/events/data/category=delta/event_ts_day=2024-01-04/00000-2-68adbb8f-9043-48c6-ab2b-532e25688702.parquet",
+            "warehouse/db/events/data/category=epsilon/event_ts_day=2024-01-05/00000-0-1b4f4c5b-5fdc-4446-b5cb-f96726ef15f6.parquet",
+            "warehouse/db/events/data/category=null/event_ts_day=2024-01-04/00000-3-68adbb8f-9043-48c6-ab2b-532e25688702.parquet"
+          ],
+          "matching_rows": 9
+        },
+        {
+          "snapshot_id": 2840593492067859089,
+          "filter": [
+            [
+              "category",
+              "=",
+              "alpha"
+            ]
+          ],
+          "files": [
+            "warehouse/db/events/data/category=alpha/event_ts_day=2024-01-01/00000-0-2fe53e85-01a0-4c05-a9be-236a6d8211cb.parquet",
+            "warehouse/db/events/data/category=alpha/event_ts_day=2024-01-03/00000-0-68adbb8f-9043-48c6-ab2b-532e25688702.parquet",
+            "warehouse/db/events/data/category=alpha/event_ts_day=2024-01-05/00000-1-1b4f4c5b-5fdc-4446-b5cb-f96726ef15f6.parquet"
+          ],
+          "matching_rows": 3
+        },
+        {
+          "snapshot_id": 2840593492067859089,
+          "filter": [
+            [
+              "category",
+              "!=",
+              "alpha"
+            ]
+          ],
+          "files": [
+            "warehouse/db/events/data/category=beta/event_ts_day=2024-01-01/00000-1-d73f103c-55e8-4074-97e3-c94b20b02b1e.parquet",
+            "warehouse/db/events/data/category=beta/event_ts_day=2024-01-02/00000-2-d73f103c-55e8-4074-97e3-c94b20b02b1e.parquet",
+            "warehouse/db/events/data/category=delta/event_ts_day=2024-01-03/00000-1-68adbb8f-9043-48c6-ab2b-532e25688702.parquet",
+            "warehouse/db/events/data/category=delta/event_ts_day=2024-01-04/00000-2-68adbb8f-9043-48c6-ab2b-532e25688702.parquet",
+            "warehouse/db/events/data/category=epsilon/event_ts_day=2024-01-05/00000-0-1b4f4c5b-5fdc-4446-b5cb-f96726ef15f6.parquet",
+            "warehouse/db/events/data/category=null/event_ts_day=2024-01-04/00000-3-68adbb8f-9043-48c6-ab2b-532e25688702.parquet"
+          ],
+          "matching_rows": 5
+        },
+        {
+          "snapshot_id": 2840593492067859089,
+          "filter": [
+            [
+              "category",
+              "^=",
+              "de"
+            ]
+          ],
+          "files": [
+            "warehouse/db/events/data/category=delta/event_ts_day=2024-01-03/00000-1-68adbb8f-9043-48c6-ab2b-532e25688702.parquet",
+            "warehouse/db/events/data/category=delta/event_ts_day=2024-01-04/00000-2-68adbb8f-9043-48c6-ab2b-532e25688702.parquet"
+          ],
+          "matching_rows": 2
+        },
+        {
+          "snapshot_id": 2840593492067859089,
+          "filter": [
+            [
+              "category",
+              "in",
+              [
+                "beta",
+                "epsilon"
+              ]
+            ]
+          ],
+          "files": [
+            "warehouse/db/events/data/category=beta/event_ts_day=2024-01-01/00000-1-d73f103c-55e8-4074-97e3-c94b20b02b1e.parquet",
+            "warehouse/db/events/data/category=beta/event_ts_day=2024-01-02/00000-2-d73f103c-55e8-4074-97e3-c94b20b02b1e.parquet",
+            "warehouse/db/events/data/category=epsilon/event_ts_day=2024-01-05/00000-0-1b4f4c5b-5fdc-4446-b5cb-f96726ef15f6.parquet"
+          ],
+          "matching_rows": 3
+        },
+        {
+          "snapshot_id": 2840593492067859089,
+          "filter": [
+            [
+              "category",
+              "is_null",
+              null
+            ]
+          ],
+          "files": [
+            "warehouse/db/events/data/category=null/event_ts_day=2024-01-04/00000-3-68adbb8f-9043-48c6-ab2b-532e25688702.parquet"
+          ],
+          "matching_rows": 1
+        },
+        {
+          "snapshot_id": 2840593492067859089,
+          "filter": [
+            [
+              "event_ts",
+              ">=",
+              "2024-01-03T00:00:00"
+            ]
+          ],
+          "files": [
+            "warehouse/db/events/data/category=alpha/event_ts_day=2024-01-03/00000-0-68adbb8f-9043-48c6-ab2b-532e25688702.parquet",
+            "warehouse/db/events/data/category=alpha/event_ts_day=2024-01-05/00000-1-1b4f4c5b-5fdc-4446-b5cb-f96726ef15f6.parquet",
+            "warehouse/db/events/data/category=delta/event_ts_day=2024-01-03/00000-1-68adbb8f-9043-48c6-ab2b-532e25688702.parquet",
+            "warehouse/db/events/data/category=delta/event_ts_day=2024-01-04/00000-2-68adbb8f-9043-48c6-ab2b-532e25688702.parquet",
+            "warehouse/db/events/data/category=epsilon/event_ts_day=2024-01-05/00000-0-1b4f4c5b-5fdc-4446-b5cb-f96726ef15f6.parquet",
+            "warehouse/db/events/data/category=null/event_ts_day=2024-01-04/00000-3-68adbb8f-9043-48c6-ab2b-532e25688702.parquet"
+          ],
+          "matching_rows": 6
+        },
+        {
+          "snapshot_id": 2840593492067859089,
+          "filter": [
+            [
+              "event_ts",
+              "<",
+              "2024-01-02T00:00:00"
+            ]
+          ],
+          "files": [
+            "warehouse/db/events/data/category=alpha/event_ts_day=2024-01-01/00000-0-2fe53e85-01a0-4c05-a9be-236a6d8211cb.parquet",
+            "warehouse/db/events/data/category=beta/event_ts_day=2024-01-01/00000-1-d73f103c-55e8-4074-97e3-c94b20b02b1e.parquet"
+          ],
+          "matching_rows": 2
+        },
+        {
+          "snapshot_id": 2840593492067859089,
+          "filter": [
+            [
+              "id",
+              ">",
+              150
+            ]
+          ],
+          "files": [
+            "warehouse/db/events/data/category=alpha/event_ts_day=2024-01-05/00000-1-1b4f4c5b-5fdc-4446-b5cb-f96726ef15f6.parquet",
+            "warehouse/db/events/data/category=epsilon/event_ts_day=2024-01-05/00000-0-1b4f4c5b-5fdc-4446-b5cb-f96726ef15f6.parquet"
+          ],
+          "matching_rows": 2
+        },
+        {
+          "snapshot_id": 2840593492067859089,
+          "filter": [
+            [
+              "id",
+              "=",
+              101
+            ]
+          ],
+          "files": [
+            "warehouse/db/events/data/category=delta/event_ts_day=2024-01-03/00000-1-68adbb8f-9043-48c6-ab2b-532e25688702.parquet"
+          ],
+          "matching_rows": 1
+        },
+        {
+          "snapshot_id": 2840593492067859089,
+          "filter": [
+            [
+              "score",
+              ">",
+              15.0
+            ]
+          ],
+          "files": [
+            "warehouse/db/events/data/category=delta/event_ts_day=2024-01-03/00000-1-68adbb8f-9043-48c6-ab2b-532e25688702.parquet",
+            "warehouse/db/events/data/category=null/event_ts_day=2024-01-04/00000-3-68adbb8f-9043-48c6-ab2b-532e25688702.parquet"
+          ],
+          "matching_rows": 2
+        },
+        {
+          "snapshot_id": 2840593492067859089,
+          "filter": [
+            [
+              "category",
+              "=",
+              "alpha"
+            ],
+            [
+              "event_ts",
+              "<",
+              "2024-01-03T00:00:00"
+            ]
+          ],
+          "files": [
+            "warehouse/db/events/data/category=alpha/event_ts_day=2024-01-01/00000-0-2fe53e85-01a0-4c05-a9be-236a6d8211cb.parquet"
+          ],
+          "matching_rows": 1
+        }
+      ]
+    },
+    "legacy": {
+      "metadata": "warehouse/db/legacy/metadata/00002-8cdb1a75-5e94-4f53-a4ea-e3925e97d4e9.metadata.json",
+      "format_version": 1,
+      "current_snapshot_id": 5594702813376826252,
+      "snapshots": [
+        7758619710558893654,
+        5594702813376826252
+      ],
+      "refs": {
+        "main": 5594702813376826252
+      },
+      "total_records": 5,
+      "schema_ids": [
+        0
+      ],
+      "scans": [
+        {
+          "snapshot_id": 7758619710558893654,
+          "filter": [],
+          "files": [
+            "warehouse/db/legacy/data/00000-0-4cf74535-05cf-4a3d-970c-d04172017c81.parquet"
+          ],
+          "matching_rows": 3
+        },
+        {
+          "snapshot_id": 7758619710558893654,
+          "filter": [
+            [
+              "k",
+              ">",
+              3
+            ]
+          ],
+          "files": [],
+          "matching_rows": 0
+        },
+        {
+          "snapshot_id": 7758619710558893654,
+          "filter": [
+            [
+              "v",
+              "=",
+              "a"
+            ]
+          ],
+          "files": [
+            "warehouse/db/legacy/data/00000-0-4cf74535-05cf-4a3d-970c-d04172017c81.parquet"
+          ],
+          "matching_rows": 1
+        },
+        {
+          "snapshot_id": 5594702813376826252,
+          "filter": [],
+          "files": [
+            "warehouse/db/legacy/data/00000-0-4cf74535-05cf-4a3d-970c-d04172017c81.parquet",
+            "warehouse/db/legacy/data/00000-0-fda313ea-a938-4e39-9e55-e286e7bab3ce.parquet"
+          ],
+          "matching_rows": 5
+        },
+        {
+          "snapshot_id": 5594702813376826252,
+          "filter": [
+            [
+              "k",
+              ">",
+              3
+            ]
+          ],
+          "files": [
+            "warehouse/db/legacy/data/00000-0-fda313ea-a938-4e39-9e55-e286e7bab3ce.parquet"
+          ],
+          "matching_rows": 2
+        },
+        {
+          "snapshot_id": 5594702813376826252,
+          "filter": [
+            [
+              "v",
+              "=",
+              "a"
+            ]
+          ],
+          "files": [
+            "warehouse/db/legacy/data/00000-0-4cf74535-05cf-4a3d-970c-d04172017c81.parquet"
+          ],
+          "matching_rows": 1
+        }
+      ]
+    }
+  }
+}

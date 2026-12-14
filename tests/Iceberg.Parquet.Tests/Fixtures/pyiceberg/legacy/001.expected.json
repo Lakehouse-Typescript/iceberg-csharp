@@ -1,0 +1,32 @@
+{
+ "source": "db/legacy/data/00000-0-fda313ea-a938-4e39-9e55-e286e7bab3ce.parquet",
+ "schema": {
+  "type": "struct",
+  "fields": [
+   {
+    "id": 1,
+    "name": "k",
+    "type": "long",
+    "required": true
+   },
+   {
+    "id": 2,
+    "name": "v",
+    "type": "string",
+    "required": false
+   }
+  ],
+  "schema-id": 0,
+  "identifier-field-ids": []
+ },
+ "rows": [
+  {
+   "k": 4,
+   "v": "d"
+  },
+  {
+   "k": 5,
+   "v": null
+  }
+ ]
+}

@@ -1,0 +1,10 @@
+# rows=1500
+# sha256=8800d8788bf9775f35bdfaae7428b443f5b8732092b052759394ddb4186f7be9
+# attr id: iceberg.id=1;iceberg.long-type=LONG;iceberg.required=true
+# attr secret: iceberg.id=2;iceberg.required=false
+# attr amount: iceberg.id=3;iceberg.required=false
+# attr tags: iceberg.id=4;iceberg.required=false
+# attr tags.element: iceberg.id=5;iceberg.required=false
+# attr point: iceberg.id=6;iceberg.required=false
+# attr point.x: iceberg.id=7;iceberg.required=true
+# attr point.y: iceberg.id=8;iceberg.required=false

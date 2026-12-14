@@ -1,0 +1,6 @@
+id long 1234 rows=250 matches=1 of 3000
+id long 77 rows=250 matches=1 of 3000
+name string name-1046 rows=250 matches=1 of 3000
+name string name-absent rows=0 matches=0 of 3000
+amount decimal 287.49 rows=250 matches=1 of 3000
+ts timestamp-micros 1600002598000000 rows=250 matches=1 of 3000

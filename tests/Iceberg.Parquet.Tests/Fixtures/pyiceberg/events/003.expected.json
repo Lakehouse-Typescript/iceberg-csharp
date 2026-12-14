@@ -1,0 +1,56 @@
+{
+ "source": "db/events/data/category=alpha/event_ts_day=2024-01-05/00000-1-1b4f4c5b-5fdc-4446-b5cb-f96726ef15f6.parquet",
+ "schema": {
+  "type": "struct",
+  "fields": [
+   {
+    "id": 1,
+    "name": "id",
+    "type": "long",
+    "required": true
+   },
+   {
+    "id": 2,
+    "name": "category",
+    "type": "string",
+    "required": false
+   },
+   {
+    "id": 3,
+    "name": "event_ts",
+    "type": "timestamp",
+    "required": false
+   },
+   {
+    "id": 4,
+    "name": "amount",
+    "type": "decimal(10, 2)",
+    "required": false
+   },
+   {
+    "id": 5,
+    "name": "score",
+    "type": "double",
+    "required": false
+   },
+   {
+    "id": 6,
+    "name": "note",
+    "type": "string",
+    "required": false
+   }
+  ],
+  "schema-id": 1,
+  "identifier-field-ids": []
+ },
+ "rows": [
+  {
+   "id": 201,
+   "category": "alpha",
+   "event_ts": 1704452400000000,
+   "amount": "56.78",
+   "score": 8.0,
+   "note": null
+  }
+ ]
+}

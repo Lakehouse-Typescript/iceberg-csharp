@@ -1,0 +1,7 @@
+# rows=3000
+# sha256=f5e9480462c1f496666b3ae902861f96159979250b54e233307c6efa5daf2fa5
+# attr id: iceberg.id=1;iceberg.required=true
+# attr category: iceberg.id=2;iceberg.required=false
+# attr city: iceberg.id=3;iceberg.required=false
+# attr tags: iceberg.id=4;iceberg.required=false
+# attr tags.element: iceberg.id=5;iceberg.required=false

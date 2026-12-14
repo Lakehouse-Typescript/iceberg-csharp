@@ -1,0 +1,10 @@
+<Project>
+  <PropertyGroup Condition="'$(IsPackable)' != 'false'">
+    <PackageReadmeFile>README.md</PackageReadmeFile>
+    <PackageTags>apache-iceberg;iceberg;lakehouse;dotnet</PackageTags>
+  </PropertyGroup>
+  <ItemGroup Condition="'$(IsPackable)' != 'false'">
+    <None Include="$(MSBuildThisFileDirectory)README.md" Pack="true" PackagePath="/" Visible="false" />
+    <None Include="$(MSBuildThisFileDirectory)docs/third-party/*" Pack="true" PackagePath="third-party/" Visible="false" />
+  </ItemGroup>
+</Project>

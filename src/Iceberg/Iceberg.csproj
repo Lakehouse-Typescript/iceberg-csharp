@@ -1,0 +1,21 @@
+﻿<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <RootNamespace>Iceberg</RootNamespace>
+    <AssemblyName>Iceberg</AssemblyName>
+    <Description>Apache Iceberg table format for .NET: metadata, manifests, transforms, and scan planning.</Description>
+    <GenerateDocumentationFile>true</GenerateDocumentationFile>
+    <!-- Public API docs are encouraged but not required on every member or parameter. -->
+    <NoWarn>$(NoWarn);CS1591;CS1573</NoWarn>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <InternalsVisibleTo Include="Iceberg.Tests" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <PackageReference Include="K4os.Compression.LZ4" Version="1.3.8" />
+    <PackageReference Include="ZstdSharp.Port" Version="0.8.8" />
+  </ItemGroup>
+
+</Project>

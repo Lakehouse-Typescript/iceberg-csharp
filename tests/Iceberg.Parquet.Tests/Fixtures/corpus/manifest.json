@@ -1,0 +1,399 @@
+[
+ {
+  "file": "alltypes_dictionary.parquet",
+  "expected": "alltypes_dictionary.parquet.expected.json",
+  "rows": 2
+ },
+ {
+  "file": "alltypes_plain.parquet",
+  "expected": "alltypes_plain.parquet.expected.json",
+  "rows": 8
+ },
+ {
+  "file": "alltypes_plain.snappy.parquet",
+  "expected": "alltypes_plain.snappy.parquet.expected.json",
+  "rows": 2
+ },
+ {
+  "file": "alltypes_tiny_pages.parquet",
+  "expected": "alltypes_tiny_pages.parquet.expected.json",
+  "rows": 7300
+ },
+ {
+  "file": "alltypes_tiny_pages_plain.parquet",
+  "expected": "alltypes_tiny_pages_plain.parquet.expected.json",
+  "rows": 7300
+ },
+ {
+  "file": "alp_extended.zstd.parquet",
+  "expected": null
+ },
+ {
+  "file": "binary.parquet",
+  "expected": "binary.parquet.expected.json",
+  "rows": 12
+ },
+ {
+  "file": "binary_truncated_min_max.parquet",
+  "expected": "binary_truncated_min_max.parquet.expected.json",
+  "rows": 12
+ },
+ {
+  "file": "bson.parquet",
+  "expected": "bson.parquet.expected.json",
+  "rows": 3
+ },
+ {
+  "file": "byte_array_decimal.parquet",
+  "expected": "byte_array_decimal.parquet.expected.json",
+  "rows": 24
+ },
+ {
+  "file": "byte_stream_split.zstd.parquet",
+  "expected": "byte_stream_split.zstd.parquet.expected.json",
+  "rows": 300
+ },
+ {
+  "file": "byte_stream_split_extended.gzip.parquet",
+  "expected": "byte_stream_split_extended.gzip.parquet.expected.json",
+  "rows": 200
+ },
+ {
+  "file": "column_chunk_key_value_metadata.parquet",
+  "expected": "column_chunk_key_value_metadata.parquet.expected.json",
+  "rows": 0
+ },
+ {
+  "file": "concatenated_gzip_members.parquet",
+  "expected": "concatenated_gzip_members.parquet.expected.json",
+  "rows": 513
+ },
+ {
+  "file": "data_index_bloom_encoding_stats.parquet",
+  "expected": "data_index_bloom_encoding_stats.parquet.expected.json",
+  "rows": 14
+ },
+ {
+  "file": "data_index_bloom_encoding_with_length.parquet",
+  "expected": "data_index_bloom_encoding_with_length.parquet.expected.json",
+  "rows": 14
+ },
+ {
+  "file": "datapage_v1-corrupt-checksum.parquet",
+  "expected": "datapage_v1-corrupt-checksum.parquet.expected.json",
+  "rows": 5120
+ },
+ {
+  "file": "datapage_v1-snappy-compressed-checksum.parquet",
+  "expected": "datapage_v1-snappy-compressed-checksum.parquet.expected.json",
+  "rows": 5120
+ },
+ {
+  "file": "datapage_v1-uncompressed-checksum.parquet",
+  "expected": "datapage_v1-uncompressed-checksum.parquet.expected.json",
+  "rows": 5120
+ },
+ {
+  "file": "datapage_v2.snappy.parquet",
+  "expected": "datapage_v2.snappy.parquet.expected.json",
+  "rows": 5
+ },
+ {
+  "file": "datapage_v2_empty_datapage.snappy.parquet",
+  "expected": "datapage_v2_empty_datapage.snappy.parquet.expected.json",
+  "rows": 1
+ },
+ {
+  "file": "delta_binary_packed.parquet",
+  "expected": "delta_binary_packed.parquet.expected.json",
+  "rows": 200
+ },
+ {
+  "file": "delta_byte_array.parquet",
+  "expected": "delta_byte_array.parquet.expected.json",
+  "rows": 1000
+ },
+ {
+  "file": "delta_encoding_optional_column.parquet",
+  "expected": "delta_encoding_optional_column.parquet.expected.json",
+  "rows": 100
+ },
+ {
+  "file": "delta_encoding_required_column.parquet",
+  "expected": "delta_encoding_required_column.parquet.expected.json",
+  "rows": 100
+ },
+ {
+  "file": "delta_length_byte_array.parquet",
+  "expected": "delta_length_byte_array.parquet.expected.json",
+  "rows": 1000
+ },
+ {
+  "file": "dict-page-offset-zero.parquet",
+  "expected": "dict-page-offset-zero.parquet.expected.json",
+  "rows": 39
+ },
+ {
+  "file": "fixed_length_byte_array.parquet",
+  "expected": "fixed_length_byte_array.parquet.expected.json",
+  "rows": 1000
+ },
+ {
+  "file": "fixed_length_decimal.parquet",
+  "expected": "fixed_length_decimal.parquet.expected.json",
+  "rows": 24
+ },
+ {
+  "file": "fixed_length_decimal_legacy.parquet",
+  "expected": "fixed_length_decimal_legacy.parquet.expected.json",
+  "rows": 24
+ },
+ {
+  "file": "flba12_timestamp.parquet",
+  "expected": null
+ },
+ {
+  "file": "float16_nonzeros_and_nans.parquet",
+  "expected": "float16_nonzeros_and_nans.parquet.expected.json",
+  "rows": 8
+ },
+ {
+  "file": "float16_zeros_and_nans.parquet",
+  "expected": "float16_zeros_and_nans.parquet.expected.json",
+  "rows": 3
+ },
+ {
+  "file": "floating_orders_nan_count.parquet",
+  "expected": "floating_orders_nan_count.parquet.expected.json",
+  "rows": 50
+ },
+ {
+  "file": "hadoop_lz4_compressed.parquet",
+  "expected": "hadoop_lz4_compressed.parquet.expected.json",
+  "rows": 4
+ },
+ {
+  "file": "hadoop_lz4_compressed_larger.parquet",
+  "expected": "hadoop_lz4_compressed_larger.parquet.expected.json",
+  "rows": 10000
+ },
+ {
+  "file": "incorrect_map_schema.parquet",
+  "expected": null
+ },
+ {
+  "file": "int32_decimal.parquet",
+  "expected": "int32_decimal.parquet.expected.json",
+  "rows": 24
+ },
+ {
+  "file": "int32_with_null_pages.parquet",
+  "expected": "int32_with_null_pages.parquet.expected.json",
+  "rows": 1000
+ },
+ {
+  "file": "int32_with_uuid_logical_type.parquet",
+  "expected": "int32_with_uuid_logical_type.parquet.expected.json",
+  "rows": 10
+ },
+ {
+  "file": "int64_decimal.parquet",
+  "expected": "int64_decimal.parquet.expected.json",
+  "rows": 24
+ },
+ {
+  "file": "int96_from_spark.parquet",
+  "expected": "int96_from_spark.parquet.expected.json",
+  "rows": 6
+ },
+ {
+  "file": "int96_timestamp_order.parquet",
+  "expected": "int96_timestamp_order.parquet.expected.json",
+  "rows": 4
+ },
+ {
+  "file": "json.parquet",
+  "expected": "json.parquet.expected.json",
+  "rows": 4
+ },
+ {
+  "file": "list_columns.parquet",
+  "expected": "list_columns.parquet.expected.json",
+  "rows": 3
+ },
+ {
+  "file": "lz4_raw_compressed.parquet",
+  "expected": "lz4_raw_compressed.parquet.expected.json",
+  "rows": 4
+ },
+ {
+  "file": "lz4_raw_compressed_larger.parquet",
+  "expected": "lz4_raw_compressed_larger.parquet.expected.json",
+  "rows": 10000
+ },
+ {
+  "file": "map_no_value.parquet",
+  "expected": "map_no_value.parquet.expected.json",
+  "rows": 3
+ },
+ {
+  "file": "nan_in_stats.parquet",
+  "expected": "nan_in_stats.parquet.expected.json",
+  "rows": 2
+ },
+ {
+  "file": "nation.dict-malformed.parquet",
+  "expected": "nation.dict-malformed.parquet.expected.json",
+  "rows": 25
+ },
+ {
+  "file": "nested_lists.snappy.parquet",
+  "expected": "nested_lists.snappy.parquet.expected.json",
+  "rows": 3
+ },
+ {
+  "file": "nested_maps.snappy.parquet",
+  "expected": "nested_maps.snappy.parquet.expected.json",
+  "rows": 6
+ },
+ {
+  "file": "nested_structs.rust.parquet",
+  "expected": "nested_structs.rust.parquet.expected.json",
+  "rows": 1
+ },
+ {
+  "file": "non_hadoop_lz4_compressed.parquet",
+  "expected": "non_hadoop_lz4_compressed.parquet.expected.json",
+  "rows": 4
+ },
+ {
+  "file": "nonnullable.impala.parquet",
+  "expected": "nonnullable.impala.parquet.expected.json",
+  "rows": 1
+ },
+ {
+  "file": "null_list.parquet",
+  "expected": "null_list.parquet.expected.json",
+  "rows": 1
+ },
+ {
+  "file": "nullable.impala.parquet",
+  "expected": "nullable.impala.parquet.expected.json",
+  "rows": 7
+ },
+ {
+  "file": "nulls.snappy.parquet",
+  "expected": "nulls.snappy.parquet.expected.json",
+  "rows": 8
+ },
+ {
+  "file": "old_list_structure.parquet",
+  "expected": "old_list_structure.parquet.expected.json",
+  "rows": 1
+ },
+ {
+  "file": "overflow_i16_page_cnt.parquet",
+  "expected": "overflow_i16_page_cnt.parquet.expected.json",
+  "rows": 40000
+ },
+ {
+  "file": "page_v2_empty_compressed.parquet",
+  "expected": "page_v2_empty_compressed.parquet.expected.json",
+  "rows": 10
+ },
+ {
+  "file": "plain-dict-uncompressed-checksum.parquet",
+  "expected": "plain-dict-uncompressed-checksum.parquet.expected.json",
+  "rows": 1000
+ },
+ {
+  "file": "repeated_no_annotation.parquet",
+  "expected": "repeated_no_annotation.parquet.expected.json",
+  "rows": 6
+ },
+ {
+  "file": "repeated_primitive_no_list.parquet",
+  "expected": "repeated_primitive_no_list.parquet.expected.json",
+  "rows": 4
+ },
+ {
+  "file": "rle-dict-snappy-checksum.parquet",
+  "expected": "rle-dict-snappy-checksum.parquet.expected.json",
+  "rows": 1000
+ },
+ {
+  "file": "rle-dict-uncompressed-corrupt-checksum.parquet",
+  "expected": "rle-dict-uncompressed-corrupt-checksum.parquet.expected.json",
+  "rows": 1000
+ },
+ {
+  "file": "rle_boolean_encoding.parquet",
+  "expected": "rle_boolean_encoding.parquet.expected.json",
+  "rows": 68
+ },
+ {
+  "file": "single_nan.parquet",
+  "expected": "single_nan.parquet.expected.json",
+  "rows": 1
+ },
+ {
+  "file": "sort_columns.parquet",
+  "expected": "sort_columns.parquet.expected.json",
+  "rows": 6
+ },
+ {
+  "file": "unknown-logical-type.parquet",
+  "expected": "unknown-logical-type.parquet.expected.json",
+  "rows": 3
+ },
+ {
+  "file": "crs-arbitrary-value.parquet",
+  "expected": "crs-arbitrary-value.parquet.expected.json",
+  "rows": 1
+ },
+ {
+  "file": "crs-default.parquet",
+  "expected": "crs-default.parquet.expected.json",
+  "rows": 1
+ },
+ {
+  "file": "crs-geography.parquet",
+  "expected": "crs-geography.parquet.expected.json",
+  "rows": 1
+ },
+ {
+  "file": "crs-projjson.parquet",
+  "expected": "crs-projjson.parquet.expected.json",
+  "rows": 1
+ },
+ {
+  "file": "crs-srid.parquet",
+  "expected": "crs-srid.parquet.expected.json",
+  "rows": 1
+ },
+ {
+  "file": "geography-lines.parquet",
+  "expected": "geography-lines.parquet.expected.json",
+  "rows": 499
+ },
+ {
+  "file": "geography-points.parquet",
+  "expected": "geography-points.parquet.expected.json",
+  "rows": 500
+ },
+ {
+  "file": "geography-polygons.parquet",
+  "expected": "geography-polygons.parquet.expected.json",
+  "rows": 500
+ },
+ {
+  "file": "geospatial-with-nan.parquet",
+  "expected": "geospatial-with-nan.parquet.expected.json",
+  "rows": 3
+ },
+ {
+  "file": "geospatial.parquet",
+  "expected": "geospatial.parquet.expected.json",
+  "rows": 196
+ }
+]

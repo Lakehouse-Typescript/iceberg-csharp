@@ -1,0 +1,184 @@
+[
+ {
+  "file": "nested_v1_dict_snappy.parquet",
+  "expected": "nested.expected.json"
+ },
+ {
+  "file": "nested_v2_zstd.parquet",
+  "expected": "nested.expected.json"
+ },
+ {
+  "file": "nested_v2_dict_gzip.parquet",
+  "expected": "nested.expected.json"
+ },
+ {
+  "file": "nested_no_ids.parquet",
+  "expected": "nested.expected.json",
+  "name_mapping": [
+   {
+    "field-id": 1,
+    "names": [
+     "id"
+    ]
+   },
+   {
+    "field-id": 2,
+    "names": [
+     "name"
+    ]
+   },
+   {
+    "field-id": 3,
+    "names": [
+     "pt"
+    ],
+    "fields": [
+     {
+      "field-id": 4,
+      "names": [
+       "x"
+      ]
+     },
+     {
+      "field-id": 5,
+      "names": [
+       "y"
+      ]
+     }
+    ]
+   },
+   {
+    "field-id": 6,
+    "names": [
+     "nums"
+    ],
+    "fields": [
+     {
+      "field-id": 7,
+      "names": [
+       "element"
+      ]
+     }
+    ]
+   },
+   {
+    "field-id": 12,
+    "names": [
+     "items"
+    ],
+    "fields": [
+     {
+      "field-id": 8,
+      "names": [
+       "element"
+      ],
+      "fields": [
+       {
+        "field-id": 9,
+        "names": [
+         "a"
+        ]
+       },
+       {
+        "field-id": 10,
+        "names": [
+         "tags"
+        ],
+        "fields": [
+         {
+          "field-id": 11,
+          "names": [
+           "element"
+          ]
+         }
+        ]
+       }
+      ]
+     }
+    ]
+   },
+   {
+    "field-id": 13,
+    "names": [
+     "attrs"
+    ],
+    "fields": [
+     {
+      "field-id": 14,
+      "names": [
+       "key"
+      ]
+     },
+     {
+      "field-id": 15,
+      "names": [
+       "value"
+      ]
+     }
+    ]
+   },
+   {
+    "field-id": 16,
+    "names": [
+     "lol"
+    ],
+    "fields": [
+     {
+      "field-id": 17,
+      "names": [
+       "element"
+      ],
+      "fields": [
+       {
+        "field-id": 18,
+        "names": [
+         "element"
+        ]
+       }
+      ]
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "file": "flat_none.parquet",
+  "expected": "flat.expected.json"
+ },
+ {
+  "file": "flat_snappy.parquet",
+  "expected": "flat.expected.json"
+ },
+ {
+  "file": "flat_gzip.parquet",
+  "expected": "flat.expected.json"
+ },
+ {
+  "file": "flat_brotli.parquet",
+  "expected": "flat.expected.json"
+ },
+ {
+  "file": "flat_lz4.parquet",
+  "expected": "flat.expected.json"
+ },
+ {
+  "file": "flat_zstd.parquet",
+  "expected": "flat.expected.json"
+ },
+ {
+  "file": "flat_delta.parquet",
+  "expected": "flat.expected.json"
+ },
+ {
+  "file": "flat_bss_v1.parquet",
+  "expected": "flat.expected.json"
+ },
+ {
+  "file": "logical_types.parquet",
+  "expected": "logical_types.expected.json"
+ },
+ {
+  "file": "logical_types_flba_decimals.parquet",
+  "expected": "logical_types.expected.json"
+ }
+]

@@ -1,0 +1,30 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <IsPackable>false</IsPackable>
+    <NoWarn>$(NoWarn);CA1707;CA1515;CA1861;CA2007</NoWarn>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <PackageReference Include="Microsoft.NET.Test.Sdk" Version="17.14.1" />
+    <PackageReference Include="xunit" Version="2.9.3" />
+    <PackageReference Include="xunit.runner.visualstudio" Version="3.1.4" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <Using Include="Xunit" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <None Include="..\Iceberg.Tests\Fixtures\pyiceberg\**\*" LinkBase="Fixtures\pyiceberg" CopyToOutputDirectory="PreserveNewest" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\..\src\Iceberg\Iceberg.csproj" />
+    <ProjectReference Include="..\..\src\Iceberg.Puffin\Iceberg.Puffin.csproj" />
+    <ProjectReference Include="..\..\src\Iceberg.S3\Iceberg.S3.csproj" />
+    <ProjectReference Include="..\..\src\Iceberg.Orc\Iceberg.Orc.csproj" />
+    <ProjectReference Include="..\..\src\Iceberg.Parquet\Iceberg.Parquet.csproj" />
+  </ItemGroup>
+
+</Project>
