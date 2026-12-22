@@ -24,7 +24,7 @@ jobs:
     env:
       ICEBERG_CI_VERSION: 0.0.0-ci
     steps:
-      - uses: actions/checkout@9c091bb21b7c1d1991bb908d89e4e9dddfe3e0 # v7.0.0
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
       - uses: actions/setup-dotnet@a98b56852c35b8e3190ac28c8c2271da59106c68 # v6.0.0
         with:
           global-json-file: global.json
@@ -71,7 +71,7 @@ jobs:
       ICEBERG_S3_TEST_ENDPOINT: http://127.0.0.1:5000
       ICEBERG_S3_TEST_BUCKET: iceberg-dotnet-integration
     steps:
-      - uses: actions/checkout@9c091bb21b7c1d1991bb908d89e4e9dddfe3e0 # v7.0.0
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
       - uses: actions/setup-dotnet@a98b56852c35b8e3190ac28c8c2271da59106c68 # v6.0.0
         with:
           global-json-file: global.json
