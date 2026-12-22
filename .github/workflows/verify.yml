@@ -35,6 +35,8 @@ jobs:
         run: dotnet restore Iceberg.slnx
       - name: Build
         run: dotnet build Iceberg.slnx -c Release --no-restore -p:Version=${{ env.ICEBERG_CI_VERSION }}
+      - name: Check exception layout
+        run: dotnet run --project tools/ErrorLint -- .
       - name: Test
         run: dotnet test Iceberg.slnx -c Release --no-build
       - name: Pack

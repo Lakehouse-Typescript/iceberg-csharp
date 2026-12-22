@@ -23,10 +23,10 @@ public class MetricsTests
         var loc = (StructType)Schema.Columns[5].Type;
         return
         [
-            new Record(Schema, 3, "carol", 1.5, 0.5f, new List<object?> { "a", "b" }, new Record(loc, 10.0, 100), new IcebergDecimal(1234, 2), 1_000L, null),
+            new Record(Schema, 3, "user07", 1.5, 0.5f, new List<object?> { "a", "b" }, new Record(loc, 10.0, 100), new IcebergDecimal(1234, 2), 1_000L, null),
             new Record(Schema, 1, null, double.NaN, float.NaN, null, null, null, null, null),
-            new Record(Schema, 7, "alice", -2.25, 2.0f, new List<object?> { null, "zz" }, new Record(loc, null, -5), new IcebergDecimal(-99, 2), -2_000L, null),
-            new Record(Schema, 5, "bob", double.NaN, -0.0f, new List<object?>(), new Record(loc, -3.5, null), null, 3_000L, null),
+            new Record(Schema, 7, "user03", -2.25, 2.0f, new List<object?> { null, "zz" }, new Record(loc, null, -5), new IcebergDecimal(-99, 2), -2_000L, null),
+            new Record(Schema, 5, "user06", double.NaN, -0.0f, new List<object?>(), new Record(loc, -3.5, null), null, 3_000L, null),
         ];
     }
 
@@ -42,8 +42,8 @@ public class MetricsTests
         Assert.Equal(7, Conversions.FromBytes(IcebergTypes.Int, metrics.UpperBounds![1]));
 
         Assert.Equal((4L, 1L), (metrics.ValueCounts[2], metrics.NullValueCounts[2]));
-        Assert.Equal("alice", Conversions.FromBytes(IcebergTypes.String, metrics.LowerBounds[2]));
-        Assert.Equal("carol", Conversions.FromBytes(IcebergTypes.String, metrics.UpperBounds[2]));
+        Assert.Equal("user03", Conversions.FromBytes(IcebergTypes.String, metrics.LowerBounds[2]));
+        Assert.Equal("user07", Conversions.FromBytes(IcebergTypes.String, metrics.UpperBounds[2]));
 
         // NaNs are counted separately and never become bounds.
         Assert.Equal(2, metrics.NanValueCounts![3]);
