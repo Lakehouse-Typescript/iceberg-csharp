@@ -1,9 +1,13 @@
 # iceberg-csharp
 
-A .NET 10 implementation of the [Apache Iceberg](https://iceberg.apache.org/spec/) table format, covering
-format versions **1, 2 and 3**: reading and writing tables, metadata and manifests, schema/partition/sort
-evolution, row-level deletes (position deletes, equality deletes, deletion vectors), row lineage, default
-values, variant/geospatial/nanosecond types, statistics, encryption, catalogs, and snapshot management.
+A .NET 10 implementation of the [Apache Iceberg](https://iceberg.apache.org/spec/)
+table format. It supports features from format versions 1, 2, and 3, including
+table and manifest I/O, schema and partition evolution, row-level deletes,
+statistics, encryption, catalogs, and snapshot management. See the
+[specification coverage](docs/SPEC_COVERAGE.md) for details.
+
+[Quick start](#library-examples) · [Guides](docs/) · [Development](#build-and-test)
+
 
 See [docs/SPEC_COVERAGE.md](docs/SPEC_COVERAGE.md) for a feature-by-feature map of the spec to the code.
 
