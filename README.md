@@ -1,5 +1,7 @@
 # iceberg-csharp
 
+.NET 10 · [Setup](#build-and-test) · [Ecosystem][lh-hub]
+
 A .NET 10 implementation of the [Apache Iceberg](https://iceberg.apache.org/spec/)
 table format. It supports features from format versions 1, 2, and 3, including
 table and manifest I/O, schema and partition evolution, row-level deletes,
@@ -47,6 +49,21 @@ The packages include the notices for bundled third-party code. [Source notices](
 
 ## Library examples
 
+Run this example in Bash with the .NET 10 SDK and the local feed built above.
+From the repository root, create a temporary console project.
+
+```bash
+demo=$(mktemp -d)
+dotnet new console -o "$demo" --name IcebergDemo
+dotnet add "$demo" package Iceberg --version 0.0.0-ci --no-restore
+dotnet add "$demo" package Iceberg.Parquet --version 0.0.0-ci --no-restore
+dotnet restore "$demo" --source "$PWD/artifacts/packages" --source https://api.nuget.org/v3/index.json
+```
+
+Replace `$demo/Program.cs` with the following code. Run
+`dotnet run --project "$demo" --no-restore -- "$demo/warehouse"` from the repository root to create
+`$demo/warehouse/db/events` and print the matching row.
+
 ```csharp
 using Iceberg;
 using Iceberg.Catalog;
@@ -56,7 +73,8 @@ using Iceberg.IO;
 using Iceberg.Transforms;
 using Iceberg.Types;
 
-var catalog = new FileSystemCatalog("local", LocalFileIO.Instance, "/data/warehouse");
+var warehouse = Path.GetFullPath(args[0]);
+var catalog = new FileSystemCatalog("local", LocalFileIO.Instance, warehouse);
 catalog.CreateNamespace(["db"]);
 
 var schema = new Schema(
@@ -139,11 +157,15 @@ dotnet tool install iceberg-cs --version 0.0.0-ci --tool-path .tools --source ar
 .tools/iceberg-cs --help
 ```
 
+From the repository root, inspect the table created in the library example.
+Keep the same shell so that `$demo` still points to the example directory.
+
 ```bash
-dotnet run --project src/Iceberg.Cli -- describe  <table-dir | vN.metadata.json>
-dotnet run --project src/Iceberg.Cli -- snapshots <table>
-dotnet run --project src/Iceberg.Cli -- files     <table> [--where "id>150"] [--ref tag]
-dotnet run --project src/Iceberg.Cli -- read      <table> [--columns id,_row_id] [--where "category=a"] [--limit 20]
+table="$demo/warehouse/db/events"
+.tools/iceberg-cs describe "$table"
+.tools/iceberg-cs snapshots "$table"
+.tools/iceberg-cs files "$table"
+.tools/iceberg-cs read "$table" --columns id,_row_id --limit 20
 ```
 
 ## Testing against other implementations
@@ -163,3 +185,5 @@ and full table lifecycles with multiple file formats.
   and test process need access to the same warehouse files. For an S3-backed fixture, also set
   `ICEBERG_S3_TEST_ENDPOINT` and `ICEBERG_S3_TEST_BUCKET`. The S3 tests use path-style requests, the
   `us-east-1` region, and the emulator credentials `iceberg-test-key` and `iceberg-test-secret`.
+
+[lh-hub]: https://github.com/Lakehouse-Typescript/lakehouse-ecosystem-docs
