@@ -1,4 +1,6 @@
 using System.Collections.Concurrent;
+using NodaTime;
+using NodaTime.TimeZones;
 
 namespace Iceberg.Orc;
 
@@ -15,9 +17,9 @@ internal sealed class OrcTimezone
     private static readonly long MinSeconds = DateTimeOffset.MinValue.ToUnixTimeSeconds();
     private static readonly long MaxSeconds = DateTimeOffset.MaxValue.ToUnixTimeSeconds();
 
-    private readonly TimeZoneInfo? _zone;
+    private readonly DateTimeZone? _zone;
 
-    private OrcTimezone(TimeZoneInfo? zone)
+    private OrcTimezone(DateTimeZone? zone)
     {
         _zone = zone;
         if (zone is null)
@@ -26,8 +28,8 @@ internal sealed class OrcTimezone
         }
         else
         {
-            var local = new DateTime(2015, 1, 1, 0, 0, 0, DateTimeKind.Unspecified);
-            EpochSeconds = OrcEpochSeconds - (long)zone.GetUtcOffset(local).TotalSeconds;
+            var local = new LocalDateTime(2015, 1, 1, 0, 0);
+            EpochSeconds = zone.AtLeniently(local).ToInstant().ToUnixTimeSeconds();
         }
     }
 
@@ -50,7 +52,7 @@ internal sealed class OrcTimezone
             try
             {
                 var zone = Find(n);
-                return zone.BaseUtcOffset == TimeSpan.Zero && !zone.SupportsDaylightSavingTime && zone.GetAdjustmentRules().Length == 0
+                return zone.MinOffset == Offset.Zero && zone.MaxOffset == Offset.Zero
                     ? Utc
                     : new OrcTimezone(zone);
             }
@@ -61,20 +63,17 @@ internal sealed class OrcTimezone
         });
     }
 
-    private static TimeZoneInfo Find(string name)
+    private static DateTimeZone Find(string name)
     {
-        if (TimeZoneInfo.TryFindSystemTimeZoneById(name, out var zone))
+        // Windows registry rules extrapolate modern DST into historical ORC timestamps.
+        var zones = DateTimeZoneProviders.Tzdb;
+        var zone = zones.GetZoneOrNull(name);
+        if (zone is null && TimezoneAliases.Links.TryGetValue(name, out var target))
         {
-            return zone;
+            zone = zones.GetZoneOrNull(target);
         }
 
-        // Legacy link names (US/Pacific, Asia/Calcutta, ...) may not be installed; resolve them to the zone they alias.
-        if (TimezoneAliases.Links.TryGetValue(name, out var target))
-        {
-            return IsUtcName(target) ? TimeZoneInfo.Utc : TimeZoneInfo.FindSystemTimeZoneById(target);
-        }
-
-        return TimeZoneInfo.FindSystemTimeZoneById(name);
+        return zone ?? BclDateTimeZone.FromTimeZoneInfo(TimeZoneInfo.FindSystemTimeZoneById(name));
     }
 
     private static bool IsUtcName(string name) =>
@@ -89,6 +88,6 @@ internal sealed class OrcTimezone
         }
 
         var clamped = Math.Clamp(seconds, MinSeconds, MaxSeconds);
-        return seconds + (long)_zone.GetUtcOffset(DateTimeOffset.FromUnixTimeSeconds(clamped)).TotalSeconds;
+        return seconds + _zone.GetUtcOffset(Instant.FromUnixTimeSeconds(clamped)).Seconds;
     }
 }

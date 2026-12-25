@@ -12,6 +12,7 @@
   </ItemGroup>
 
   <ItemGroup>
+    <PackageReference Include="NodaTime" Version="3.3.7" />
     <ProjectReference Include="..\Iceberg\Iceberg.csproj" />
   </ItemGroup>
 
