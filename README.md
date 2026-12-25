@@ -187,3 +187,11 @@ and full table lifecycles with multiple file formats.
   `us-east-1` region, and the emulator credentials `iceberg-test-key` and `iceberg-test-secret`.
 
 [lh-hub]: https://github.com/Lakehouse-Typescript/lakehouse-ecosystem-docs
+
+## Inspect formats before scanning
+
+`Iceberg.Data.FileFormats.Registered` discovers available format modules and returns a sorted snapshot of active names, including built-in Avro. Read the property again after registering a custom format.
+
+```csharp
+Console.WriteLine(string.Join(", ", Iceberg.Data.FileFormats.Registered));
+```

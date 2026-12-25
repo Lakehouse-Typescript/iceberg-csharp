@@ -13,6 +13,17 @@ namespace Iceberg.Integration.Tests;
 [Collection("encryption")]
 public class FormatFeatureTests
 {
+    [Fact]
+    public void RegisteredFormatsIncludeAvailableModulesBeforeScanning()
+    {
+        var names = FileFormats.Registered;
+        Assert.Contains("AVRO", names);
+        Assert.Contains("PARQUET", names);
+        Assert.Contains("ORC", names);
+        Assert.Equal(names.Order(StringComparer.OrdinalIgnoreCase), names);
+        Assert.All(names, name => Assert.True(FileFormats.TryGet(name, out _)));
+    }
+
     private static readonly Schema Schema = new(
         NestedField.Required(1, "id", IcebergTypes.Long),
         NestedField.Optional(2, "name", IcebergTypes.String));

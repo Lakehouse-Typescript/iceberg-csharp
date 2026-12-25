@@ -134,7 +134,15 @@ public static class FileFormats
 
     public static bool TryGet(string name, out IFileFormat? format) => Formats.TryGetValue(name, out format);
 
-    public static IReadOnlyCollection<string> Registered => Formats.Keys.ToList();
+    /// <summary>A sorted snapshot of registered format names after loading available modules.</summary>
+    public static IReadOnlyCollection<string> Registered
+    {
+        get
+        {
+            Modules.EnsureLoaded();
+            return Array.AsReadOnly(Formats.Keys.Order(StringComparer.OrdinalIgnoreCase).ToArray());
+        }
+    }
 
     /// <summary>Infers the format from a file name extension.</summary>
     public static string FromPath(string path) => Path.GetExtension(path).ToLowerInvariant() switch
