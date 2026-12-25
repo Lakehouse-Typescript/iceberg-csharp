@@ -1,0 +1,5 @@
+*.bin binary
+*.lz4 binary
+*.puffin binary
+*.orc binary
+*.parquet binary

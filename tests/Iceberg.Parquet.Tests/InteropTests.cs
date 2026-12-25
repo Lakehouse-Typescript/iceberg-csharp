@@ -105,7 +105,19 @@ public class InteropTests
             return;
         }
 
-        Assert.Equal(File.ReadAllBytes(Fixtures.Path("csharp", name + ".parquet")), bytes);
+        var expected = File.ReadAllBytes(Fixtures.Path("csharp", name + ".parquet"));
+        if (name == "all_types_gzip" && OperatingSystem.IsWindows())
+        {
+            // The gzip OS byte is 3 on the fixture writer and 10 on Windows.
+            ReadOnlySpan<byte> header = [0x1f, 0x8b, 8, 0, 0, 0, 0, 0];
+            for (var offset = 0; offset <= expected.Length - 10; offset++)
+            {
+                if (expected[offset + 9] == 3 && expected.AsSpan(offset, 8).SequenceEqual(header))
+                    expected[offset + 9] = 10;
+            }
+        }
+
+        Assert.Equal(expected, bytes);
 
         var pyarrow = JsonNode.Parse(File.ReadAllText(Fixtures.Path("csharp", name + ".pyarrow.json")))!;
         var read = pyarrow["rows"]!.AsArray();

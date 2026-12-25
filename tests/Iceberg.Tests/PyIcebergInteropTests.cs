@@ -194,7 +194,7 @@ public class PyIcebergInteropTests
     public void Finds_latest_metadata_from_the_table_directory()
     {
         var table = Table.FromLocation(Path.Combine(Fixtures.PyIceberg, "warehouse", "db", "events"), IO);
-        Assert.EndsWith(TableInfo("events")["metadata"]!.GetValue<string>(), table.MetadataLocation, StringComparison.Ordinal);
+        Assert.EndsWith(TableInfo("events")["metadata"]!.GetValue<string>(), table.MetadataLocation.Replace(Path.DirectorySeparatorChar, '/'), StringComparison.Ordinal);
         Assert.Equal("events", table.Name);
     }
 }

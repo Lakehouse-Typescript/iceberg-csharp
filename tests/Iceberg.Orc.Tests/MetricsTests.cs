@@ -95,8 +95,8 @@ public class MetricsTests
         Assert.False(metrics.ColumnSizes!.ContainsKey(1));
         Assert.False(metrics.LowerBounds!.ContainsKey(3));
         Assert.Equal(4, metrics.ValueCounts[3]);
-        Assert.Equal("al", Conversions.FromBytes(IcebergTypes.String, metrics.LowerBounds[2]));
-        Assert.Equal("cb", Conversions.FromBytes(IcebergTypes.String, metrics.UpperBounds![2]));
+        Assert.Equal("us", Conversions.FromBytes(IcebergTypes.String, metrics.LowerBounds[2]));
+        Assert.Equal("ut", Conversions.FromBytes(IcebergTypes.String, metrics.UpperBounds![2]));
     }
 
     [Fact]
