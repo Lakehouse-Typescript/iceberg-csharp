@@ -142,6 +142,21 @@ public class WriteTests
     }
 
     [Fact]
+    public void File_planning_can_stop_between_tasks()
+    {
+        var (_, table) = W.NewTable(2);
+        W.Append(table, [1L, "a", W.Ts(1), 1.0], [2L, "b", W.Ts(2), 2.0]);
+        var scan = table.NewScan();
+        Assert.Equal(scan.PlanFiles().Select(t => t.File.FilePath), scan.EnumerateFiles().Select(t => t.File.FilePath));
+        using var source = new CancellationTokenSource();
+        using var iterator = scan.EnumerateFiles(source.Token).GetEnumerator();
+        Assert.True(iterator.MoveNext());
+        source.Cancel();
+        Assert.Throws<OperationCanceledException>(() => iterator.MoveNext());
+        Assert.Throws<OperationCanceledException>(() => scan.EnumerateFiles(source.Token).ToList());
+    }
+
+    [Fact]
     public void Scans_prune_written_partitions_and_metadata_columns_are_filled()
     {
         var (_, table) = W.NewTable(2);

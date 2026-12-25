@@ -67,16 +67,21 @@ public sealed class TableScan
         return new TableScan(_table, snapshot.SnapshotId, _filter, _caseSensitive);
     }
 
-    public IReadOnlyList<FileScanTask> PlanFiles()
+    public IReadOnlyList<FileScanTask> PlanFiles() => EnumerateFiles().ToList();
+
+    /// <summary>Index applicable deletes first, then yield tasks in data manifest order.
+    /// Cancellation is checked between manifests, entries and tasks.</summary>
+    public IEnumerable<FileScanTask> EnumerateFiles(CancellationToken cancellationToken = default)
     {
+        cancellationToken.ThrowIfCancellationRequested();
         var snapshot = Snapshot;
         if (snapshot is null)
         {
-            return [];
+            yield break;
         }
 
         var metadata = _table.Metadata;
-        var schema = Schema;
+        var schema = _snapshotId is null ? metadata.CurrentSchema : metadata.SchemaFor(snapshot);
         var bound = Expr.RewriteNot(BindFilter(schema));
         var perSpec = new Dictionary<int, (PartitionSpec Spec, StructType Type, Expression Filter)>();
 
@@ -93,55 +98,55 @@ public sealed class TableScan
             return entry;
         }
 
-        var dataFiles = new List<DataFile>();
-        var deleteFiles = new List<DataFile>();
-
-        foreach (var manifest in _table.Manifests(snapshot))
+        var manifests = _table.Manifests(snapshot);
+        var index = new DeleteFileIndex(MatchingFiles(ManifestContent.Deletes), metadata);
+        foreach (var file in MatchingFiles(ManifestContent.Data))
         {
-            if (manifest.PartitionSpecId >= 0)
+            yield return new FileScanTask(file, index.For(file), ForSpec(file.SpecId).Spec);
+        }
+
+        IEnumerable<DataFile> MatchingFiles(ManifestContent content)
+        {
+            foreach (var manifest in manifests)
             {
-                var (spec, _, partFilter) = ForSpec(manifest.PartitionSpecId);
-                if (!ManifestEvaluator.MightMatch(partFilter, spec, manifest))
+                cancellationToken.ThrowIfCancellationRequested();
+                if (manifest.Content != content)
                 {
                     continue;
                 }
 
-                if (manifest.Content == ManifestContent.Data && !manifest.HasAddedFiles && !manifest.HasExistingFiles)
+                if (manifest.PartitionSpecId >= 0)
                 {
-                    continue;
-                }
-            }
-
-            foreach (var entry in _table.ReadManifest(manifest))
-            {
-                if (!entry.IsLive)
-                {
-                    continue;
-                }
-
-                var file = entry.DataFile;
-                var (_, _, filter) = ForSpec(file.SpecId);
-                if (!Evaluator.Evaluate(filter, file.Partition))
-                {
-                    continue;
-                }
-
-                if (file.Content == FileContent.Data)
-                {
-                    if (InclusiveMetricsEvaluator.MightMatch(bound, schema, file))
+                    var (spec, _, partFilter) = ForSpec(manifest.PartitionSpecId);
+                    if (!ManifestEvaluator.MightMatch(partFilter, spec, manifest))
                     {
-                        dataFiles.Add(file);
+                        continue;
+                    }
+
+                    if (content == ManifestContent.Data && !manifest.HasAddedFiles && !manifest.HasExistingFiles)
+                    {
+                        continue;
                     }
                 }
-                else
+
+                foreach (var entry in _table.ReadManifest(manifest, metadata))
                 {
-                    deleteFiles.Add(file);
+                    cancellationToken.ThrowIfCancellationRequested();
+                    if (!entry.IsLive)
+                    {
+                        continue;
+                    }
+
+                    var file = entry.DataFile;
+                    var (_, _, filter) = ForSpec(file.SpecId);
+                    if (Evaluator.Evaluate(filter, file.Partition)
+                        && (content == ManifestContent.Deletes || InclusiveMetricsEvaluator.MightMatch(bound, schema, file)))
+                    {
+                        yield return file;
+                    }
                 }
             }
         }
-
-        var index = new DeleteFileIndex(deleteFiles, metadata);
-        return dataFiles.Select(f => new FileScanTask(f, index.For(f), ForSpec(f.SpecId).Spec)).ToList();
     }
 
     private static StructType PartitionTypeOf(PartitionSpec spec, TableMetadata metadata) =>
