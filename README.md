@@ -8,7 +8,7 @@ table and manifest I/O, schema and partition evolution, row-level deletes,
 statistics, encryption, catalogs, and snapshot management. See the
 [specification coverage](docs/SPEC_COVERAGE.md) for details.
 
-[Quick start](#library-examples) · [Guides](docs/) · [Development](#build-and-test)
+[Quick start](#library-examples) · [Features](https://github.com/Lakehouse-Typescript/iceberg-csharp/blob/main/FEATURES.md) · [Guides](docs/) · [Development](#build-and-test)
 
 
 See [docs/SPEC_COVERAGE.md](docs/SPEC_COVERAGE.md) for a feature-by-feature map of the spec to the code.
