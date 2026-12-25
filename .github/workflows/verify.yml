@@ -20,7 +20,11 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        os: [ubuntu-latest, windows-latest, macos-latest]
+        os:
+          - ubuntu-latest
+          - windows-latest
+          # Use Intel capacity on pushes and keep Apple Silicon coverage on PRs and manual runs.
+          - ${{ github.event_name == 'push' && 'macos-26-intel' || 'macos-latest' }}
     env:
       ICEBERG_CI_VERSION: 0.0.0-ci
     steps:
