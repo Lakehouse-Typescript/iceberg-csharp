@@ -1,9 +1,9 @@
 # Iceberg spec coverage (format v1, v2, v3)
 
-Tracks every feature of the [table spec](https://iceberg.apache.org/spec/) for format versions 1–3,
-plus the specs v3 depends on (Puffin, AES-GCM streams). Draft v4 features (relative paths,
-constraints, stats-only fields, the `file` type, expression defaults) are out of scope. The view and UDF
-specs are separate specifications, not table format versions.
+This matrix tracks the [Iceberg table spec](https://iceberg.apache.org/spec/) for versions 1–3,
+including the Puffin and AES-GCM stream specifications used by v3.
+Views and UDFs have their own specifications. Draft v4 covers relative paths,
+constraints, stats-only fields, the `file` type, and expression defaults.
 
 Legend: ✅ implemented and tested
 
@@ -103,8 +103,9 @@ Legend: ✅ implemented and tested
 | Puffin | Footer (plain/LZ4/zstd), deletion vectors (Java-identical Roaring layout), theta sketches (QuickSelect and Alpha, compressed v4, sampling, confidence bounds), full LZ4 frame format | Java fixtures (iceberg-core, datasketches-java), pyroaring, python datasketches, liblz4 |
 | LZO1X | Raw blocks (compress and decompress) shared by Parquet and ORC | liblzo2, both directions |
 
-Not supported by design: Parquet's pre-release Murmur3 bloom filter layout (never in a released spec) and
-strings longer than .NET's maximum string length (such values read as binary).
+For interoperable files, use the bloom filter layout in the released Parquet specification.
+The pre-release Murmur3 layout predates that specification. Values longer than the .NET
+string maximum are returned as binary.
 
 ## Verification
 
