@@ -1,4 +1,6 @@
-# Iceberg for .NET features
+# Iceberg C# features
+
+[Quick start](README.md#library-examples) · [iceberg-csharp](README.md)
 
 ## Manage tables
 

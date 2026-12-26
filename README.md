@@ -1,17 +1,10 @@
-# iceberg-csharp
+# Iceberg C# — Apache Iceberg tables on .NET
 
-.NET 10 · [Setup](#build-and-test) · [Ecosystem][lh-hub]
+Manage Apache Iceberg tables in C# with .NET 10, including snapshots, schema evolution, and row-level deletes. Work with manifests, partition evolution, statistics, encryption, and catalogs across [Apache Iceberg](https://iceberg.apache.org/spec/) formats v1–v3. See the [specification coverage](docs/SPEC_COVERAGE.md) for details.
 
-A .NET 10 implementation of the [Apache Iceberg](https://iceberg.apache.org/spec/)
-table format. It supports features from format versions 1, 2, and 3, including
-table and manifest I/O, schema and partition evolution, row-level deletes,
-statistics, encryption, catalogs, and snapshot management. See the
-[specification coverage](docs/SPEC_COVERAGE.md) for details.
+.NET 10 · [Ecosystem][lh-hub]
 
 [Quick start](#library-examples) · [Features](https://github.com/Lakehouse-Typescript/iceberg-csharp/blob/main/FEATURES.md) · [Guides](docs/) · [Development](#build-and-test)
-
-
-See [docs/SPEC_COVERAGE.md](docs/SPEC_COVERAGE.md) for a feature-by-feature map of the spec to the code.
 
 ## Projects
 
