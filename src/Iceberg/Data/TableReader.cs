@@ -131,7 +131,7 @@ public sealed class TableReader
         var readSchema = readProjection ? _projection : new Schema(0, readFields);
         var reshaped = equalityDeletes is null ? null : _projection.Columns
             .Where(f => f.Type is StructType && readSchema.FindType(f.Id) != f.Type).Select(f => f.Id).ToHashSet();
-        var deletedPositions = LoadPositionDeletes(task);
+        var deletedPositions = LoadPositionDeletes(_table.IO, task.File.FilePath, task.Deletes);
         var partitionValue = UnifiedPartition(task);
         var filterPaths = boundFilter.Op == Operation.True ? null : filterIds.ToDictionary(id => id, id => FieldPath(readSchema, id));
         Record? filterRow = null;
@@ -252,31 +252,28 @@ public sealed class TableReader
     }
 
     /// <summary>Deleted positions from the DV (preferred) or v2 position delete files.</summary>
-    private HashSet<long> LoadPositionDeletes(FileScanTask task)
+    internal static HashSet<long> LoadPositionDeletes(IFileIO io, string dataPath, IReadOnlyList<DataFile> deletes)
     {
         var positions = new HashSet<long>();
-        var dvs = task.Deletes.Where(d => d.IsDeletionVector).ToList();
+        var dvs = deletes.Where(d => d.IsDeletionVector).ToList();
         if (dvs.Count > 0)
         {
             // Spec: readers can ignore position delete files when a DV exists for the data file.
             foreach (var dv in dvs)
             {
-                positions.UnionWith(DeletionVectors.Required.Read(_table.IO, dv));
+                positions.UnionWith(DeletionVectors.Required.Read(io, dv));
             }
 
             return positions;
         }
 
-        foreach (var d in task.Deletes.Where(d => d.Content == FileContent.PositionDeletes))
+        foreach (var d in deletes.Where(d => d.Content == FileContent.PositionDeletes))
         {
-            var format = FileFormats.Get(d.FileFormat);
-            using var stream = EncryptedFiles.OpenRead(_table.IO, d.FilePath, d.KeyMetadata, out var nativeKey);
-            var schema = MetadataColumns.PositionDeleteSchema();
-            foreach (var (_, row) in format.Read(stream, schema, new ReadOptions { Encryption = nativeKey }))
+            foreach (var (path, position) in ReadPositionDeletes(io, d))
             {
-                if ((string?)row[0] == task.File.FilePath)
+                if (path == dataPath)
                 {
-                    positions.Add((long)row[1]!);
+                    positions.Add(position);
                 }
             }
         }
@@ -284,6 +281,15 @@ public sealed class TableReader
         return positions;
     }
 
+    internal static IEnumerable<(string Path, long Position)> ReadPositionDeletes(IFileIO io, DataFile file)
+    {
+        var format = FileFormats.Get(file.FileFormat);
+        using var stream = EncryptedFiles.OpenRead(io, file.FilePath, file.KeyMetadata, out var nativeKey);
+        foreach (var (_, row) in format.Read(stream, MetadataColumns.PositionDeleteSchema(), new ReadOptions { Encryption = nativeKey }))
+        {
+            yield return ((string)row[0]!, (long)row[1]!);
+        }
+    }
 }
 
 public static class TableReadExtensions

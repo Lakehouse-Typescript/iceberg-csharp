@@ -53,7 +53,7 @@ public static class Compaction
 
         var added = writer.Complete();
         // Deletes that targeted only the rewritten files are now applied; drop them with the files.
-        var obsoleteDeletes = tasks.SelectMany(t => t.Deletes.Where(d => d.ReferencedDataFile == t.File.FilePath)).DistinctBy(d => d.FilePath + "#" + d.ContentOffset);
+        var obsoleteDeletes = tasks.SelectMany(t => t.Deletes.Where(d => d.ReferencedDataFile == t.File.FilePath)).DistinctBy(d => d.Identity);
         var rewrite = table.NewRewrite()
             .RewriteFilesWith(tasks.Select(t => t.File).Concat(obsoleteDeletes), added)
             .DataSequenceNumber(start.SequenceNumber)

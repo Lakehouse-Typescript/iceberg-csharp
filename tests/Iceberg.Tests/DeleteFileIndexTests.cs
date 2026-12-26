@@ -53,6 +53,44 @@ public class DeleteFileIndexTests
     }
 
     [Fact]
+    public void A_vector_supersedes_both_kinds_of_position_deletes_but_not_equality_deletes()
+    {
+        var data = File("a", FileContent.Data, 0, "a", 3);
+        var vector = File("dv", FileContent.PositionDeletes, 0, "a", 5, "a");
+        var scoped = File("pos", FileContent.PositionDeletes, 0, "a", 4, "a") with { FileFormat = "AVRO" };
+        var shared = File("shared", FileContent.PositionDeletes, 0, "a", 4);
+        var eq = File("eq", FileContent.EqualityDeletes, 0, "a", 4);
+        var index = new DeleteFileIndex([scoped, vector, shared, eq], Metadata);
+
+        Assert.Equal(["dv", "eq"], index.For(data).Select(d => d.FilePath).Order());
+        Assert.Equal(["eq", "shared"], index.For(data with { FilePath = "b" }).Select(d => d.FilePath).Order());
+    }
+
+    [Theory]
+    [InlineData("AVRO")]
+    [InlineData("PUFFIN")]
+    public void Path_scoped_deletes_require_the_same_spec_and_partition(string format)
+    {
+        var data = File("a", FileContent.Data, 0, "a", 3);
+        var delete = File("delete", FileContent.PositionDeletes, 0, "a", 3, "a") with { FileFormat = format };
+        var index = new DeleteFileIndex([delete], Metadata);
+        Assert.Same(delete, Assert.Single(index.For(data)));
+        Assert.Throws<ValidationException>(() => index.For(data with { SpecId = 1 }));
+        Assert.Throws<ValidationException>(() => index.For(data with { Partition = new PartitionData(PartitionType, ["b"]) }));
+    }
+
+    [Fact]
+    public void Rejects_duplicate_and_stale_vectors_but_skips_older_position_delete_files()
+    {
+        var data = File("a", FileContent.Data, 0, "a", 4);
+        var vector = File("dv", FileContent.PositionDeletes, 0, "a", 3, "a");
+        Assert.Throws<ValidationException>(() => new DeleteFileIndex([vector, vector with { FilePath = "dv2" }], Metadata));
+        Assert.Throws<ValidationException>(() => new DeleteFileIndex([vector], Metadata).For(data));
+        var old = vector with { FileFormat = "AVRO" };
+        Assert.Empty(new DeleteFileIndex([old, old with { ReferencedDataFile = null }], Metadata).For(data));
+    }
+
+    [Fact]
     public void Partition_tuples_compare_by_value()
     {
         var a1 = new PartitionData(PartitionType, ["a"]);

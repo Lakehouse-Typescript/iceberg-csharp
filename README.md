@@ -106,10 +106,13 @@ table.ManageSnapshots().CreateTag("release-1", table.CurrentSnapshot!.SnapshotId
 table.ExpireSnapshots().ExpireOlderThan(DateTimeOffset.UtcNow.AddDays(-7).ToUnixTimeMilliseconds()).Commit();
 ```
 
-Row-level deletes: `PositionDeleteWriter` / `EqualityDeleteWriter` (v2) and
-`table.NewRowDelta().DeletePositions(...)` (v3 deletion vectors, merged per data file) committed through
-`RowDelta`; compaction with `Compaction.RewriteDataFiles(table)` preserves v3 row lineage.
-Equality delete keys can address nested fields, and a dropped key column still applies to older data files.
+Use `PositionDeleteWriter` for v2 position deletes and `table.NewRowDelta().DeletePositions(...)`
+for v3 deletion vectors. For a branch, call `ToBranch(name)` before `DeletePositions` so the merge
+uses that branch's deletes. After a v2 upgrade, the first vector for each data file incorporates
+its existing position deletes. Shared delete files remain available to other data files.
+Compaction with `Compaction.RewriteDataFiles(table)` preserves v3 row lineage.
+Use `EqualityDeleteWriter` for v2 or v3 equality deletes. Keys can address nested fields.
+A dropped key column still applies to older data files.
 
 Filesystem tables discover the current version from the committed metadata files. They write
 `version-hint.text` for other readers as a best-effort update. The initial metadata file is plain JSON.

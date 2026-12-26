@@ -134,6 +134,9 @@ public sealed class PartitionData : IEquatable<PartitionData>
         "{" + string.Join(", ", Type.Fields.Select((f, i) => $"{f.Name}={Iceberg.Values.ToHumanString(f.Type, Values[i])}")) + "}";
 }
 
+// A Puffin file may contain several independently tracked deletion vectors.
+internal readonly record struct ContentFileId(string Path, long? Offset = null, long? Size = null);
+
 /// <summary>A data or delete file tracked by a manifest, with its column-level metrics.</summary>
 public sealed record DataFile
 {
@@ -169,6 +172,8 @@ public sealed record DataFile
     public long? FileSequenceNumber { get; init; }
 
     public bool IsDeletionVector => Content == FileContent.PositionDeletes && string.Equals(FileFormat, "PUFFIN", StringComparison.OrdinalIgnoreCase);
+
+    internal ContentFileId Identity => IsDeletionVector ? new(FilePath, ContentOffset, ContentSizeInBytes) : new(FilePath);
 
     public override string ToString() => $"{Content} {FileFormat} {FilePath} ({RecordCount} records, {FileSizeInBytes} bytes)";
 }

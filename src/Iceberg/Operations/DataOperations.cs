@@ -331,8 +331,9 @@ public sealed class RowDelta : SnapshotUpdate<RowDelta>
     private readonly List<DataFile> _addedRows = [];
     private readonly List<DataFile> _addedDeletes = [];
     private readonly HashSet<string> _removedRows = new(StringComparer.Ordinal);
-    private readonly HashSet<string> _removedDeletes = new(StringComparer.Ordinal);
+    private readonly HashSet<ContentFileId> _removedDeletes = [];
     private readonly HashSet<string> _referencedDataFiles = new(StringComparer.Ordinal);
+    private string? _vectorBranch;
     private Expression? _conflictFilter;
     private long? _startingSnapshotId;
     private bool _caseSensitive = true;
@@ -342,6 +343,13 @@ public sealed class RowDelta : SnapshotUpdate<RowDelta>
     private List<ManifestFile>? _newManifests;
 
     internal RowDelta(Transaction t) : base(t) { }
+
+    internal Snapshot? DeletionVectorSnapshot()
+    {
+        // DeletePositions materializes its vectors before commit, using this branch's prior deletes.
+        _vectorBranch ??= TargetBranch;
+        return ParentSnapshot(Transaction.Current);
+    }
 
     protected override string Operation =>
         _addedDeletes.Count > 0 || _removedRows.Count > 0 || _removedDeletes.Count > 0
@@ -366,6 +374,7 @@ public sealed class RowDelta : SnapshotUpdate<RowDelta>
 
     public RowDelta RemoveRows(DataFile file)
     {
+        ValidationException.Check(file.Content == FileContent.Data, "RemoveRows expects a data file");
         _removedRows.Add(file.FilePath);
         return this;
     }
@@ -373,7 +382,8 @@ public sealed class RowDelta : SnapshotUpdate<RowDelta>
     /// <summary>Removes a delete file, e.g. a DV or position delete file being replaced by a merged DV.</summary>
     public RowDelta RemoveDeletes(DataFile deleteFile)
     {
-        _removedDeletes.Add(deleteFile.FilePath);
+        ValidationException.Check(deleteFile.Content != FileContent.Data, "RemoveDeletes expects a delete file");
+        _removedDeletes.Add(deleteFile.Identity);
         return this;
     }
 
@@ -423,6 +433,7 @@ public sealed class RowDelta : SnapshotUpdate<RowDelta>
     private protected override void Validate(TableMetadata metadata, Snapshot? parent)
     {
         ValidationException.Check(metadata.FormatVersion >= 2 || _addedDeletes.Count == 0, "Delete files require format version 2");
+        ValidationException.Check(_vectorBranch is null || _vectorBranch == TargetBranch, "Call ToBranch before DeletePositions");
         if (_validateNoConflictingData)
         {
             ValidateNoNewFiles(metadata, parent, _startingSnapshotId, _conflictFilter, _caseSensitive, ManifestContent.Data);
@@ -431,6 +442,12 @@ public sealed class RowDelta : SnapshotUpdate<RowDelta>
         if (_validateNoConflictingDeletes)
         {
             ValidateNoNewFiles(metadata, parent, _startingSnapshotId, _conflictFilter, _caseSensitive, ManifestContent.Deletes);
+        }
+
+        var addsVectors = _addedDeletes.Any(d => d.IsDeletionVector);
+        if (!addsVectors && !_validateDeletedFiles && _referencedDataFiles.Count == 0)
+        {
+            return;
         }
 
         var live = LiveEntries(metadata, parent);
@@ -443,24 +460,25 @@ public sealed class RowDelta : SnapshotUpdate<RowDelta>
 
         if (_validateDeletedFiles)
         {
-            var livePaths = live.Select(x => x.Entry.DataFile.FilePath).ToHashSet(StringComparer.Ordinal);
-            var missing = _removedRows.Concat(_removedDeletes).Where(p => !livePaths.Contains(p)).ToList();
+            var liveFiles = live.Select(x => x.Entry.DataFile.Identity).ToHashSet();
+            var missing = _removedRows.Select(p => new ContentFileId(p)).Concat(_removedDeletes)
+                .Where(id => !liveFiles.Contains(id)).Select(id => id.Path).ToList();
             ValidationException.Check(missing.Count == 0, $"Cannot commit, files to remove are missing: {string.Join(", ", missing)}");
         }
 
-        // v3: at most one deletion vector per data file; existing DVs must be removed (merged) by the writer.
-        var dvTargets = live.Where(x => x.Entry.DataFile.IsDeletionVector && !_removedDeletes.Contains(x.Entry.DataFile.FilePath))
-            .Select(x => x.Entry.DataFile.ReferencedDataFile!)
-            .Concat(_addedDeletes.Where(d => d.IsDeletionVector).Select(d => d.ReferencedDataFile!))
-            .GroupBy(p => p, StringComparer.Ordinal)
-            .FirstOrDefault(g => g.Count() > 1);
-        ValidationException.Check(dvTargets is null, $"Found more than one deletion vector for data file {dvTargets?.Key}; merge them into one DV");
+        if (addsVectors)
+        {
+            ValidateNewVectors(_addedDeletes, live.Select(x => x.Entry.DataFile).Where(f => !Removes(f)), _addedRows);
+        }
     }
+
+    private bool Removes(DataFile file) => file.Content == FileContent.Data
+        ? _removedRows.Contains(file.FilePath)
+        : _removedDeletes.Contains(file.Identity);
 
     private protected override List<ManifestFile> ProduceManifests(TableMetadata metadata, Snapshot? parent, SummaryCounts counts)
     {
-        var (manifests, _) = FilterManifests(metadata, parent,
-            (e, _) => _removedRows.Contains(e.DataFile.FilePath) || _removedDeletes.Contains(e.DataFile.FilePath), counts);
+        var (manifests, _) = FilterManifests(metadata, parent, (e, _) => Removes(e.DataFile), counts);
         _newManifests ??= WriteNewFiles(metadata, _addedRows.Concat(_addedDeletes), new SummaryCounts());
         foreach (var f in _addedRows.Concat(_addedDeletes))
         {
@@ -479,7 +497,7 @@ public sealed class RewriteFiles : SnapshotUpdate<RewriteFiles>
 {
     private readonly List<DataFile> _addedData = [];
     private readonly List<DataFile> _addedDeletes = [];
-    private readonly HashSet<string> _deletedFiles = new(StringComparer.Ordinal);
+    private readonly HashSet<ContentFileId> _deletedFiles = [];
     private long? _dataSequenceNumber;
     private long? _startingSnapshotId;
     private long? _firstAppliedTo;
@@ -492,7 +510,7 @@ public sealed class RewriteFiles : SnapshotUpdate<RewriteFiles>
 
     public RewriteFiles DeleteFile(DataFile file)
     {
-        _deletedFiles.Add(file.FilePath);
+        _deletedFiles.Add(file.Identity);
         return this;
     }
 
@@ -539,6 +557,12 @@ public sealed class RewriteFiles : SnapshotUpdate<RewriteFiles>
 
     private protected override void Validate(TableMetadata metadata, Snapshot? parent)
     {
+        if (_addedDeletes.Any(d => d.IsDeletionVector))
+        {
+            var retained = LiveEntries(metadata, parent).Select(x => x.Entry.DataFile).Where(f => !_deletedFiles.Contains(f.Identity));
+            ValidateNewVectors(_addedDeletes, retained, _addedData);
+        }
+
         var head = parent;
         var start = _startingSnapshotId;
         if (start is null)
@@ -565,17 +589,17 @@ public sealed class RewriteFiles : SnapshotUpdate<RewriteFiles>
 
         // A delete added since then for a replaced file would be dropped with it and its rows would come back.
         var deletedPartitions = LiveEntries(metadata, parent, ManifestContent.Data)
-            .Where(x => _deletedFiles.Contains(x.Entry.DataFile.FilePath))
+            .Where(x => _deletedFiles.Contains(x.Entry.DataFile.Identity))
             .Select(x => (x.Entry.DataFile.SpecId, x.Entry.DataFile.Partition)).ToHashSet();
         ValidateNoNewFiles(metadata, head, start, null, true, ManifestContent.Deletes,
-            d => (d.ReferencedDataFile is null || _deletedFiles.Contains(d.ReferencedDataFile))
+            d => (d.ReferencedDataFile is null || _deletedFiles.Contains(new ContentFileId(d.ReferencedDataFile)))
                 && (deletedPartitions.Contains((d.SpecId, d.Partition)) || metadata.SpecById(d.SpecId)?.IsUnpartitioned == true));
     }
 
     private protected override List<ManifestFile> ProduceManifests(TableMetadata metadata, Snapshot? parent, SummaryCounts counts)
     {
-        var (manifests, removed) = FilterManifests(metadata, parent, (e, _) => _deletedFiles.Contains(e.DataFile.FilePath), counts);
-        var missing = _deletedFiles.Except(removed.Select(f => f.FilePath)).ToList();
+        var (manifests, removed) = FilterManifests(metadata, parent, (e, _) => _deletedFiles.Contains(e.DataFile.Identity), counts);
+        var missing = _deletedFiles.Except(removed.Select(f => f.Identity)).Select(id => id.Path).ToList();
         ValidationException.Check(missing.Count == 0, $"Missing required files to delete: {string.Join(", ", missing)}");
 
         if (_newManifests is null)

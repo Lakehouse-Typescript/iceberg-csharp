@@ -2,6 +2,7 @@ using System.Globalization;
 using Iceberg.Catalog;
 using Iceberg.Data;
 using Iceberg.Encryption;
+using Iceberg.Expressions;
 using Iceberg.IO;
 using Iceberg.Manifests;
 using Iceberg.Puffin;
@@ -58,6 +59,173 @@ internal static class T
 
 public class DeletionVectorTests
 {
+    private static (Table Table, DataFile First, DataFile Second) WithSharedPuffin()
+    {
+        var (_, table) = T.NewTable(3);
+        var first = T.Append(table, (1, "a"), (2, "a"), (3, "a")).Single();
+        var second = T.Append(table, (4, "b"), (5, "b")).Single();
+        table.NewRowDelta().DeletePositions(table, new Dictionary<string, IEnumerable<long>>
+        {
+            [first.FilePath] = [0],
+            [second.FilePath] = [1],
+        }).Commit();
+
+        var vectors = table.NewScan().PlanFiles().Select(t => Assert.Single(t.Deletes)).ToList();
+        Assert.Equal(vectors[0].FilePath, vectors[1].FilePath);
+        Assert.NotEqual(vectors[0].ContentOffset, vectors[1].ContentOffset);
+        Assert.Equal([2L, 3L, 4L], T.Ids(table));
+        return (table, first, second);
+    }
+
+    [Theory]
+    [InlineData(false)]
+    [InlineData(true)]
+    public void Updating_one_vector_keeps_the_other_blob_in_the_same_puffin(bool compact)
+    {
+        var (table, first, second) = WithSharedPuffin();
+        var before = table.CurrentSnapshot!;
+        DataFile SecondVector() => Assert.Single(table.NewScan().PlanFiles().Single(t => t.File.FilePath == second.FilePath).Deletes);
+        var other = SecondVector();
+
+        if (compact)
+        {
+            var result = Compaction.RewriteDataFiles(table, Expr.Equal("category", "a"));
+            Assert.Equal(1, result.RewrittenFiles);
+            Assert.Equal([2L, 3L, 4L], T.Ids(table));
+        }
+        else
+        {
+            table.NewRowDelta().DeletePositions(table, new Dictionary<string, IEnumerable<long>> { [first.FilePath] = [1] }).Commit();
+            Assert.Equal([3L, 4L], T.Ids(table));
+        }
+
+        Assert.Equal("1", table.CurrentSnapshot!.Summary["removed-dvs"]);
+        Assert.Equal(other.FilePath, SecondVector().FilePath);
+        Assert.Equal(other.ContentOffset, SecondVector().ContentOffset);
+        var historical = table.NewScan().UseSnapshot(before.SnapshotId);
+        Assert.Equal([2L, 3L, 4L], table.ReadRows(historical, ["id"]).Select(r => (long)r[0]!).Order());
+        table.ExpireSnapshots().ExpireSnapshotId(before.SnapshotId).Commit();
+        Assert.True(table.IO.Exists(other.FilePath));
+        Assert.DoesNotContain(5L, T.Ids(table));
+    }
+
+    [Fact]
+    public void Removing_a_data_file_also_retires_only_its_vector()
+    {
+        var (table, first, second) = WithSharedPuffin();
+        table.NewDelete().DeleteFile(first).Commit();
+
+        var live = table.Manifests(table.CurrentSnapshot!).SelectMany(table.ReadManifest).Where(e => e.IsLive);
+        var vector = Assert.Single(live, e => e.DataFile.IsDeletionVector).DataFile;
+        Assert.Equal(second.FilePath, vector.ReferencedDataFile);
+        Assert.Equal("1", table.CurrentSnapshot!.Summary["removed-dvs"]);
+        Assert.Equal([4L], T.Ids(table));
+    }
+
+    [Fact]
+    public void A_vector_is_merged_against_the_target_branch_and_staged_transaction()
+    {
+        var (_, table) = T.NewTable(3);
+        var file = T.Append(table, (1, "a"), (2, "a"), (3, "a")).Single();
+        table.ManageSnapshots().CreateBranch("audit", table.CurrentSnapshot!.SnapshotId).Commit();
+        table.NewRowDelta().DeletePositions(table, new Dictionary<string, IEnumerable<long>> { [file.FilePath] = [0] }).Commit();
+
+        // A vector already merged with main would silently delete an extra row on audit.
+        var onMain = table.NewRowDelta().DeletePositions(table, new Dictionary<string, IEnumerable<long>> { [file.FilePath] = [1] });
+        Assert.Throws<ValidationException>(() => onMain.ToBranch("audit").Commit());
+
+        var transaction = table.NewTransaction();
+        transaction.NewRowDelta().ToBranch("audit").DeletePositions(table, new Dictionary<string, IEnumerable<long>> { [file.FilePath] = [1] }).Commit();
+        transaction.NewRowDelta().ToBranch("audit").DeletePositions(table, new Dictionary<string, IEnumerable<long>> { [file.FilePath] = [2] }).Commit();
+        transaction.CommitTransaction();
+
+        Assert.Equal([2L, 3L], T.Ids(table));
+        Assert.Equal([1L], table.ReadRows(table.NewScan().UseRef("audit"), ["id"]).Select(r => (long)r[0]!));
+    }
+
+    [Theory]
+    [InlineData(true)]
+    [InlineData(false)]
+    public void A_retry_can_replace_a_sibling_vector_but_cannot_lose_a_concurrent_delete(bool sameTarget)
+    {
+        var (catalog, table) = T.NewTable(3, new() { ["commit.retry.min-wait-ms"] = "0" });
+        var first = T.Append(table, (1, "a"), (2, "a"), (3, "a")).Single();
+        var second = T.Append(table, (4, "a"), (5, "a")).Single();
+        table.NewRowDelta().DeletePositions(table, new Dictionary<string, IEnumerable<long>>
+        {
+            [first.FilePath] = [0],
+            [second.FilePath] = [0],
+        }).Commit();
+
+        var other = catalog.LoadTable(TableIdentifier.Of("db", "t"));
+        var pending = table.NewRowDelta().DeletePositions(table, new Dictionary<string, IEnumerable<long>> { [first.FilePath] = [2] });
+        other.NewRowDelta().DeletePositions(other, new Dictionary<string, IEnumerable<long>>
+        {
+            [sameTarget ? first.FilePath : second.FilePath] = [1],
+        }).Commit();
+
+        if (sameTarget)
+        {
+            Assert.Throws<ValidationException>(() => pending.Commit());
+            Assert.Equal([3L, 5L], T.Ids(table.Refresh()));
+        }
+        else
+        {
+            pending.Commit();
+            Assert.Equal([2L], T.Ids(table.Refresh()));
+        }
+    }
+
+    [Fact]
+    public void A_sibling_blob_cannot_satisfy_validation_of_a_missing_vector()
+    {
+        var (table, first, _) = WithSharedPuffin();
+        var old = Assert.Single(table.NewScan().PlanFiles().Single(t => t.File.FilePath == first.FilePath).Deletes);
+        var wrongSize = old with { ContentSizeInBytes = old.ContentSizeInBytes + 1 };
+        Assert.Throws<ValidationException>(() => table.NewRowDelta().RemoveDeletes(wrongSize).ValidateDeletedFiles().Commit());
+        table.NewRowDelta().DeletePositions(table, new Dictionary<string, IEnumerable<long>> { [first.FilePath] = [1] }).Commit();
+        var snapshotId = table.CurrentSnapshot!.SnapshotId;
+        Assert.Throws<ValidationException>(() => table.NewRowDelta().RemoveDeletes(old).ValidateDeletedFiles().Commit());
+        Assert.Throws<ValidationException>(() => table.NewRewrite().DeleteFile(old).Commit());
+        Assert.Equal(snapshotId, table.CurrentSnapshot!.SnapshotId);
+        Assert.Equal([3L, 4L], T.Ids(table));
+    }
+
+    [Theory]
+    [InlineData("avro")]
+    [InlineData("parquet")]
+    [InlineData("orc")]
+    public void Upgraded_shared_position_deletes_are_merged_per_target_and_kept_for_other_files(string format)
+    {
+        var (_, table) = T.NewTable(2);
+        var first = T.Append(table, (1, "a"), (2, "a"), (3, "a")).Single();
+        var second = T.Append(table, (4, "a"), (5, "a"), (6, "a")).Single();
+        var third = T.Append(table, (7, "a"), (8, "a")).Single();
+        var positions = new PositionDeleteWriter(table);
+        positions.Delete(first.FilePath, 0);
+        positions.Delete(second.FilePath, 1);
+        positions.Delete(third.FilePath, 0);
+        var shared = positions.Write(table.Spec, first.Partition, format);
+        Assert.Null(shared.ReferencedDataFile);
+        table.NewRowDelta().AddDeletes(shared).Commit();
+        Assert.Equal([2L, 3L, 4L, 6L, 8L], T.Ids(table));
+
+        table.UpgradeFormatVersion(3).Commit();
+        table.NewRowDelta().DeletePositions(table, new Dictionary<string, IEnumerable<long>>
+        {
+            [first.FilePath] = [1, 1],
+            [second.FilePath] = [2],
+        }).Commit();
+
+        Assert.Equal([3L, 4L, 8L], T.Ids(table));
+        var deletes = table.NewScan().PlanFiles().ToDictionary(t => t.File.FilePath, t => Assert.Single(t.Deletes));
+        Assert.Equal(shared.FilePath, deletes[third.FilePath].FilePath);
+        Assert.Equal(2, deletes[first.FilePath].RecordCount);
+        Assert.Equal(2, deletes[second.FilePath].RecordCount);
+        table.NewRowDelta().DeletePositions(table, new Dictionary<string, IEnumerable<long>> { [second.FilePath] = [0] }).Commit();
+        Assert.Equal([3L, 8L], T.Ids(table));
+    }
+
     [Fact]
     public void Deletion_vectors_delete_rows_and_are_merged_per_data_file()
     {
@@ -93,6 +261,24 @@ public class DeletionVectorTests
 
         var again = DeletionVectors.Codec!.Write(table.IO, "mem://wh/db.db/t/data/y.puffin", new Dictionary<DataFile, IReadOnlySet<long>> { [file] = new HashSet<long> { 1 } });
         Assert.Throws<ValidationException>(() => table.NewRowDelta().AddDeletes(again[0]).Commit());
+        Assert.Throws<ValidationException>(() => table.NewRewrite().AddFile(again[0]).Commit());
+        Assert.Equal([2L], T.Ids(table));
+    }
+
+    [Fact]
+    public void A_vector_cannot_target_a_missing_file_or_a_different_partition()
+    {
+        var (_, table) = T.NewTable(3);
+        var file = T.Append(table, (1, "a"), (2, "a")).Single();
+        var vector = Assert.Single(DeletionVectors.Codec!.Write(table.IO, "mem://wh/db.db/t/data/x.puffin",
+            new Dictionary<DataFile, IReadOnlySet<long>> { [file] = new HashSet<long> { 0 } }));
+        var wrong = vector with { Partition = new PartitionData(file.Partition.Type, ["b"]) };
+        var snapshotId = table.CurrentSnapshot!.SnapshotId;
+        Assert.Throws<ValidationException>(() => table.NewRowDelta().AddDeletes(wrong).Commit());
+        Assert.Throws<ValidationException>(() => table.NewRewrite().AddFile(wrong).Commit());
+        Assert.Throws<ValidationException>(() => table.NewRowDelta().RemoveRows(file).AddDeletes(vector).Commit());
+        Assert.Throws<ValidationException>(() => table.NewRewrite().DeleteFile(file).AddFile(vector).Commit());
+        Assert.Equal(snapshotId, table.CurrentSnapshot!.SnapshotId);
     }
 
     [Fact]

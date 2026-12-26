@@ -188,6 +188,9 @@ public abstract class SnapshotProducer : PendingUpdate
         }
     }
 
+    private protected Snapshot? ParentSnapshot(TableMetadata metadata) =>
+        metadata.SnapshotByRef(TargetBranch) ?? (metadata.Refs.ContainsKey(TargetBranch) ? null : metadata.CurrentSnapshot);
+
     internal override TableMetadata ApplyTo(TableMetadata metadata)
     {
         if (metadata.SnapshotById(SnapshotId) is not null)
@@ -195,7 +198,7 @@ public abstract class SnapshotProducer : PendingUpdate
             _snapshotId = NewSnapshotId(metadata);
         }
 
-        var parent = metadata.SnapshotByRef(TargetBranch) ?? (metadata.Refs.ContainsKey(TargetBranch) ? null : metadata.CurrentSnapshot);
+        var parent = ParentSnapshot(metadata);
         Validate(metadata, parent);
         var counts = new SummaryCounts();
         var manifests = ProduceManifests(metadata, parent, counts);
@@ -308,6 +311,33 @@ public abstract class SnapshotProducer : PendingUpdate
         }
     }
 
+    /// <summary>Check each new DV against the files that will survive this commit, including on retries.</summary>
+    private protected static void ValidateNewVectors(IEnumerable<DataFile> addedDeletes, IEnumerable<DataFile> retained, IEnumerable<DataFile> addedData)
+    {
+        var vectors = new Dictionary<string, DataFile>(StringComparer.Ordinal);
+        foreach (var vector in addedDeletes.Where(d => d.IsDeletionVector))
+        {
+            var target = vector.ReferencedDataFile ?? throw new ValidationException($"Missing referenced data file for deletion vector {vector.FilePath}");
+            ValidationException.Check(vectors.TryAdd(target, vector), $"Found more than one deletion vector for data file {target}");
+        }
+
+        var missing = vectors.Keys.ToHashSet(StringComparer.Ordinal);
+        foreach (var file in retained.Concat(addedData))
+        {
+            if (file.Content == FileContent.Data && vectors.TryGetValue(file.FilePath, out var vector))
+            {
+                DeleteFileIndex.ValidatePartition(vector, file);
+                missing.Remove(file.FilePath);
+            }
+            else if (file.IsDeletionVector && file.ReferencedDataFile is { } target)
+            {
+                ValidationException.Check(!vectors.ContainsKey(target), $"Found more than one deletion vector for data file {target}");
+            }
+        }
+
+        ValidationException.Check(missing.Count == 0, $"Missing data files for deletion vectors: {string.Join(", ", missing)}");
+    }
+
     /// <summary>All live entries of the parent snapshot, with their manifest.</summary>
     private protected List<(ManifestFile Manifest, ManifestEntry Entry)> LiveEntries(TableMetadata metadata, Snapshot? parent, ManifestContent? content = null)
     {
@@ -347,12 +377,19 @@ public abstract class SnapshotProducer : PendingUpdate
             return (manifests, removed);
         }
 
-        foreach (var m in Transaction.Table.Manifests(parent))
+        // Delete manifests may precede data manifests. Resolve the removed paths first so that
+        // dropping a data file always retires its vector, even for a delete by filter or path.
+        var inputs = Transaction.Table.Manifests(parent);
+        var removedData = new HashSet<string>(StringComparer.Ordinal);
+        var ordered = metadata.FormatVersion < 3 ? inputs : inputs.Where(m => m.Content == ManifestContent.Data)
+            .Concat(inputs.Where(m => m.Content == ManifestContent.Deletes));
+        foreach (var m in ordered)
         {
             var spec = LocationProvider.SpecOf(metadata, m);
             var entries = Transaction.Table.ReadManifest(m, metadata);
             counts.EntriesProcessed += entries.Count;
-            var deletes = entries.Where(e => e.IsLive && shouldDelete(e, spec)).ToHashSet();
+            var deletes = entries.Where(e => e.IsLive && (shouldDelete(e, spec)
+                || (e.DataFile.IsDeletionVector && e.DataFile.ReferencedDataFile is { } path && removedData.Contains(path)))).ToHashSet();
             if (deletes.Count == 0)
             {
                 manifests.Add(m);
@@ -368,6 +405,10 @@ public abstract class SnapshotProducer : PendingUpdate
                     writer.Delete(e);
                     counts.Removed(e.DataFile);
                     removed.Add(e.DataFile);
+                    if (metadata.FormatVersion >= 3 && e.DataFile.Content == FileContent.Data)
+                    {
+                        removedData.Add(e.DataFile.FilePath);
+                    }
                 }
                 else if (e.IsLive)
                 {

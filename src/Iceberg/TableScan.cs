@@ -163,12 +163,18 @@ internal sealed class DeleteFileIndex
     private readonly List<DataFile> _globalEquality = [];
     private readonly Dictionary<(int SpecId, PartitionData Partition), List<DataFile>> _byPartition = [];
     private readonly Dictionary<string, List<DataFile>> _byPath = new(StringComparer.Ordinal);
+    private readonly Dictionary<string, DataFile> _vectors = new(StringComparer.Ordinal);
 
     public DeleteFileIndex(IEnumerable<DataFile> deletes, TableMetadata metadata)
     {
         foreach (var d in deletes)
         {
-            if (d.ReferencedDataFile is { } path)
+            if (d.IsDeletionVector)
+            {
+                var target = d.ReferencedDataFile ?? throw new ValidationException($"Missing referenced data file for deletion vector {d.FilePath}");
+                ValidationException.Check(_vectors.TryAdd(target, d), $"Found more than one deletion vector for data file {target}");
+            }
+            else if (d.Content == FileContent.PositionDeletes && d.ReferencedDataFile is { } path)
             {
                 Add(_byPath, path, d);
             }
@@ -197,18 +203,51 @@ internal sealed class DeleteFileIndex
     public IReadOnlyList<DataFile> For(DataFile data)
     {
         var dataSeq = data.DataSequenceNumber ?? 0;
-        var candidates = _globalEquality
-            .Concat(_byPartition.GetValueOrDefault((data.SpecId, data.Partition)) ?? [])
-            .Concat(_byPath.GetValueOrDefault(data.FilePath) ?? []);
-
-        return candidates.Where(d => d.Content switch
+        _vectors.TryGetValue(data.FilePath, out var vector);
+        var matches = new List<DataFile>();
+        foreach (var d in _globalEquality)
         {
-            // Position deletes apply to data written in the same or an earlier commit.
-            FileContent.PositionDeletes => (d.DataSequenceNumber ?? 0) >= dataSeq,
+            if ((d.DataSequenceNumber ?? 0) > dataSeq)
+            {
+                matches.Add(d);
+            }
+        }
 
-            // Equality deletes apply only to data written strictly before them.
-            FileContent.EqualityDeletes => (d.DataSequenceNumber ?? 0) > dataSeq,
-            _ => false,
-        }).Distinct().ToList();
+        if (_byPartition.TryGetValue((data.SpecId, data.Partition), out var partition))
+        {
+            foreach (var d in partition)
+            {
+                var seq = d.DataSequenceNumber ?? 0;
+                // A DV supersedes position deletes, never equality deletes.
+                if (d.Content == FileContent.EqualityDeletes ? seq > dataSeq : vector is null && seq >= dataSeq)
+                {
+                    matches.Add(d);
+                }
+            }
+        }
+
+        if (vector is not null)
+        {
+            ValidationException.Check((vector.DataSequenceNumber ?? 0) >= dataSeq, $"Deletion vector is older than data file {data.FilePath}");
+            ValidatePartition(vector, data);
+            matches.Add(vector);
+        }
+        else if (_byPath.TryGetValue(data.FilePath, out var byPath))
+        {
+            foreach (var d in byPath)
+            {
+                if ((d.DataSequenceNumber ?? 0) >= dataSeq)
+                {
+                    ValidatePartition(d, data);
+                    matches.Add(d);
+                }
+            }
+        }
+
+        return matches;
     }
+
+    internal static void ValidatePartition(DataFile delete, DataFile data) =>
+        ValidationException.Check(delete.SpecId == data.SpecId && delete.Partition.Equals(data.Partition),
+            $"Mismatched partition for delete file {delete.FilePath} and data file {data.FilePath}");
 }
