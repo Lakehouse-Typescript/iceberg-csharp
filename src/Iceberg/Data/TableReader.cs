@@ -60,22 +60,29 @@ public sealed class TableReader
 
     public Schema Schema => _projection;
 
-    public IEnumerable<Record> Read()
+    public IEnumerable<Record> Read() => Read(CancellationToken.None);
+
+    /// <summary>Streams rows, checking cancellation while planning and between records.</summary>
+    public IEnumerable<Record> Read(CancellationToken cancellationToken)
     {
-        var tasks = _scan.PlanFiles();
+        cancellationToken.ThrowIfCancellationRequested();
         var schema = _scan.Schema;
         var filter = _scan.BindFilter(schema);
-        foreach (var task in tasks)
+        foreach (var task in _scan.EnumerateFiles(cancellationToken))
         {
-            foreach (var row in ReadTask(task, schema, filter))
+            foreach (var row in ReadTask(task, schema, filter, cancellationToken))
             {
                 yield return row;
             }
         }
     }
 
-    public IEnumerable<Record> ReadTask(FileScanTask task, Schema schema, Expression boundFilter)
+    public IEnumerable<Record> ReadTask(FileScanTask task, Schema schema, Expression boundFilter) =>
+        ReadTask(task, schema, boundFilter, CancellationToken.None);
+
+    public IEnumerable<Record> ReadTask(FileScanTask task, Schema schema, Expression boundFilter, CancellationToken cancellationToken)
     {
+        cancellationToken.ThrowIfCancellationRequested();
         // Rows are matched against the same NOT-free filter that planning and the format readers prune with.
         boundFilter = Expr.RewriteNot(boundFilter);
         var file = task.File;
@@ -127,11 +134,11 @@ public sealed class TableReader
         var readFields = readProjection ? [] : schema.Columns.Where(c => needed.ContainsKey(c.Id))
             .Concat(needed.Values.Where(f => MetadataColumns.IsMetadataColumn(f.Id))).ToList();
         var equalityDeletes = equalityFiles.Length == 0 ? null
-            : new EqualityDeleteReader(_table.IO, _table.Metadata, schema, equalityFiles, _nameMapping, ReadPhysicalSchema, readFields);
+            : new EqualityDeleteReader(_table.IO, _table.Metadata, schema, equalityFiles, _nameMapping, ReadPhysicalSchema, readFields, cancellationToken);
         var readSchema = readProjection ? _projection : new Schema(0, readFields);
         var reshaped = equalityDeletes is null ? null : _projection.Columns
             .Where(f => f.Type is StructType && readSchema.FindType(f.Id) != f.Type).Select(f => f.Id).ToHashSet();
-        var deletedPositions = LoadPositionDeletes(_table.IO, task.File.FilePath, task.Deletes);
+        var deletedPositions = LoadPositionDeletes(_table.IO, task.File.FilePath, task.Deletes, cancellationToken);
         var partitionValue = UnifiedPartition(task);
         var filterPaths = boundFilter.Op == Operation.True ? null : filterIds.ToDictionary(id => id, id => FieldPath(readSchema, id));
         Record? filterRow = null;
@@ -139,6 +146,7 @@ public sealed class TableReader
 
         foreach (var (pos, raw) in format.Read(stream, readSchema, options))
         {
+            cancellationToken.ThrowIfCancellationRequested();
             var deleted = deletedPositions.Contains(pos) || equalityDeletes?.Matches(raw) == true;
             if (deleted && !_includeDeleted)
             {
@@ -154,12 +162,14 @@ public sealed class TableReader
                 }
             }
 
-            if (readProjection && ReferenceEquals(raw.Type, _projection.AsStruct))
-            {
-                yield return raw;
-                continue;
-            }
+            yield return readProjection && ReferenceEquals(raw.Type, _projection.AsStruct)
+                ? raw : Project(pos, raw, deleted);
+            // A caller can cancel while holding the current row, before the next file read.
+            cancellationToken.ThrowIfCancellationRequested();
+        }
 
+        Record Project(long pos, Record raw, bool deleted)
+        {
             var values = new object?[_projection.Columns.Count];
             for (var i = 0; i < values.Length; i++)
             {
@@ -179,7 +189,7 @@ public sealed class TableReader
                 };
             }
 
-            yield return new Record(_projection.AsStruct, values);
+            return new Record(_projection.AsStruct, values);
         }
 
         Schema ReadPhysicalSchema()
@@ -252,7 +262,8 @@ public sealed class TableReader
     }
 
     /// <summary>Deleted positions from the DV (preferred) or v2 position delete files.</summary>
-    internal static HashSet<long> LoadPositionDeletes(IFileIO io, string dataPath, IReadOnlyList<DataFile> deletes)
+    internal static HashSet<long> LoadPositionDeletes(IFileIO io, string dataPath, IReadOnlyList<DataFile> deletes,
+        CancellationToken cancellationToken = default)
     {
         var positions = new HashSet<long>();
         var dvs = deletes.Where(d => d.IsDeletionVector).ToList();
@@ -261,6 +272,7 @@ public sealed class TableReader
             // Spec: readers can ignore position delete files when a DV exists for the data file.
             foreach (var dv in dvs)
             {
+                cancellationToken.ThrowIfCancellationRequested();
                 positions.UnionWith(DeletionVectors.Required.Read(io, dv));
             }
 
@@ -269,8 +281,10 @@ public sealed class TableReader
 
         foreach (var d in deletes.Where(d => d.Content == FileContent.PositionDeletes))
         {
+            cancellationToken.ThrowIfCancellationRequested();
             foreach (var (path, position) in ReadPositionDeletes(io, d))
             {
+                cancellationToken.ThrowIfCancellationRequested();
                 if (path == dataPath)
                 {
                     positions.Add(position);
@@ -300,4 +314,13 @@ public static class TableReadExtensions
 
     public static IEnumerable<Record> ReadRows(this TableScan scan, Table table, IReadOnlyList<string>? columns = null) =>
         new TableReader(table, scan, columns).Read();
+
+    /// <summary>Streams rows with cooperative cancellation during planning and reading.</summary>
+    public static IEnumerable<Record> ReadRows(this Table table, CancellationToken cancellationToken,
+        TableScan? scan = null, IReadOnlyList<string>? columns = null) =>
+        new TableReader(table, scan, columns).Read(cancellationToken);
+
+    public static IEnumerable<Record> ReadRows(this TableScan scan, Table table, CancellationToken cancellationToken,
+        IReadOnlyList<string>? columns = null) =>
+        table.ReadRows(cancellationToken, scan, columns);
 }

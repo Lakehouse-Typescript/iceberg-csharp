@@ -4,9 +4,14 @@ Manage Apache Iceberg tables in C# with .NET 10, including snapshots, schema evo
 
 .NET 10 · [Ecosystem][lh-hub]
 
-[Quick start](#library-examples) · [Features](https://github.com/Lakehouse-Typescript/iceberg-csharp/blob/main/FEATURES.md) · [Guides](docs/) · [Development](#build-and-test)
+[Quick start](#library-examples) · [CLI](#cli) · [Shared catalogs](#shared-catalogs-and-s3-storage) · [Features](https://github.com/Lakehouse-Typescript/iceberg-csharp/blob/main/FEATURES.md) · [Guides](docs/) · [Development](#build-and-test)
 
 ## Projects
+
+Start with `Iceberg` for catalog access, scan planning and Avro. Add
+`Iceberg.Parquet` for the [local table example](#library-examples).
+The storage and file format packages can be selected independently, so
+a local Parquet reader needs just those two packages.
 
 | Project | Contents |
 | --- | --- |
@@ -22,7 +27,9 @@ The format and Puffin modules register themselves with the core when they are de
 
 ## Build and test
 
-Requires the .NET 10 SDK (`global.json` pins the 10.0 feature band).
+Use the .NET 10 SDK. The [SDK settings](global.json) select the latest installed
+feature band within .NET 10. Run `dotnet test tests/Iceberg.Tests` for the core
+suite, or build and test the whole solution from the repository root.
 
 ```bash
 dotnet build
@@ -98,6 +105,9 @@ table.NewDelete().DeleteFromRowFilter(Expr.Equal("category", "spam")).Commit();
 table.ManageSnapshots().CreateTag("release-1", table.CurrentSnapshot!.SnapshotId).Commit();
 table.ExpireSnapshots().ExpireOlderThan(DateTimeOffset.UtcNow.AddDays(-7).ToUnixTimeMilliseconds()).Commit();
 ```
+
+Row reads plan files on demand, so `table.ReadRows().First()` can return as soon as a match is found.
+Pass a cancellation token to `table.ReadRows(token, scan, columns)` to stop planning and reading early.
 
 Use `PositionDeleteWriter` for v2 position deletes and `table.NewRowDelta().DeletePositions(...)`
 for v3 deletion vectors. For a branch, call `ToBranch(name)` before `DeletePositions` so the merge

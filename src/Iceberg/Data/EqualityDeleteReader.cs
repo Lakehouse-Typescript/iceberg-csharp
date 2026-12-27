@@ -15,7 +15,7 @@ internal sealed class EqualityDeleteReader
     private readonly List<DeleteSet> _sets = [];
 
     internal EqualityDeleteReader(IFileIO io, TableMetadata metadata, Schema schema, IEnumerable<DataFile> files,
-        NameMapping? mapping, Func<Schema> readDataFileSchema, List<NestedField> dataProjection)
+        NameMapping? mapping, Func<Schema> readDataFileSchema, List<NestedField> dataProjection, CancellationToken cancellationToken)
     {
         var candidates = metadata.Schemas.OrderByDescending(s => s.SchemaId).Prepend(schema).ToArray();
         var layouts = new List<KeyFile>();
@@ -25,6 +25,7 @@ internal sealed class EqualityDeleteReader
 
         foreach (var file in files)
         {
+            cancellationToken.ThrowIfCancellationRequested();
             var ids = file.EqualityIds;
             if (ids is null || ids.Count == 0 || ids.Distinct().Count() != ids.Count)
             {
@@ -106,6 +107,7 @@ internal sealed class EqualityDeleteReader
         var dataAccessors = PartitionKeys.Accessors(new StructType(dataProjection));
         foreach (var layout in layouts)
         {
+            cancellationToken.ThrowIfCancellationRequested();
             var fields = new List<NestedField>();
             for (var i = 0; i < layout.Ids.Count; i++)
             {
@@ -121,6 +123,7 @@ internal sealed class EqualityDeleteReader
             using var stream = EncryptedFiles.OpenRead(io, file.FilePath, file.KeyMetadata, out var nativeKey);
             foreach (var (_, row) in FileFormats.Get(file.FileFormat).Read(stream, keySchema, Options(io, file, mapping, nativeKey)))
             {
+                cancellationToken.ThrowIfCancellationRequested();
                 keys.Add(Key.From(row, deleteAccessors));
             }
 
