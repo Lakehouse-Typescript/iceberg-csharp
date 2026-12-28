@@ -1,10 +1,15 @@
 <Project>
   <PropertyGroup Condition="'$(IsPackable)' != 'false'">
+    <RepositoryType>git</RepositoryType>
+    <RepositoryUrl>https://github.com/Lakehouse-Typescript/iceberg-csharp.git</RepositoryUrl>
+    <PackageProjectUrl>https://github.com/Lakehouse-Typescript/iceberg-csharp#readme</PackageProjectUrl>
     <PackageReadmeFile>README.md</PackageReadmeFile>
     <PackageTags>apache-iceberg;iceberg;lakehouse;dotnet</PackageTags>
   </PropertyGroup>
   <ItemGroup Condition="'$(IsPackable)' != 'false'">
     <None Include="$(MSBuildThisFileDirectory)README.md" Pack="true" PackagePath="/" Visible="false" />
+    <None Include="$(MSBuildThisFileDirectory)FEATURES.md" Pack="true" PackagePath="/" Visible="false" />
+    <None Include="$(MSBuildThisFileDirectory)GUIDE.md" Pack="true" PackagePath="/" Visible="false" />
     <None Include="$(MSBuildThisFileDirectory)docs/third-party/*" Pack="true" PackagePath="third-party/" Visible="false" />
   </ItemGroup>
 </Project>

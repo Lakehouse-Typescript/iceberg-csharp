@@ -14,6 +14,8 @@ LIBRARIES = ("Iceberg", "Iceberg.Parquet", "Iceberg.Orc", "Iceberg.Puffin", "Ice
 TOOL = "iceberg-cs"
 PACKAGE_DOCUMENTS = {
     "README.md",
+    "FEATURES.md",
+    "GUIDE.md",
     "third-party/NOTICE.md",
     "third-party/Apache.DataSketches.LICENSE",
     "third-party/Apache.DataSketches.NOTICE",
