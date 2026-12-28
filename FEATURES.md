@@ -1,6 +1,6 @@
 # Iceberg C# features
 
-[Quick start](README.md#library-examples) · [iceberg-csharp](README.md)
+[Quick start](README.md#quick-start) · [iceberg-csharp](README.md)
 
 ## Manage tables
 
@@ -17,4 +17,4 @@
 - Connect to a shared catalog or S3-compatible storage.
 - Read and write Puffin data for deletion vectors and table statistics.
 
-[Library examples](README.md#library-examples) · [Shared catalogs and S3 storage](README.md#shared-catalogs-and-s3-storage) · [Inspect formats before scanning](README.md#inspect-formats-before-scanning) · [Format coverage](docs/SPEC_COVERAGE.md)
+[Library examples](GUIDE.md#library-examples) · [Shared catalogs and S3 storage](GUIDE.md#shared-catalogs-and-s3-storage) · [Inspect formats before scanning](GUIDE.md#inspect-formats-before-scanning) · [Format coverage](docs/SPEC_COVERAGE.md)
