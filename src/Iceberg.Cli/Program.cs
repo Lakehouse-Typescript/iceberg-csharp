@@ -1,4 +1,5 @@
 using System.Globalization;
+using System.Reflection;
 using System.Text.RegularExpressions;
 using Iceberg;
 using Iceberg.Data;
@@ -9,9 +10,9 @@ return Cli.Run(args);
 internal static partial class Cli
 {
     private const string Usage = """
-        iceberg-cs — inspect Apache Iceberg tables
+        Inspect Apache Iceberg tables and read their rows.
 
-        usage: iceberg-cs <command> <table> [options]
+        Usage: iceberg-cs <command> <table> [options]
 
           <table>   a metadata file (…/metadata/v3.metadata.json) or a table directory
 
@@ -24,19 +25,50 @@ internal static partial class Cli
           read        rows (deletes applied); --columns a,b,_row_id  --limit N
 
         options:
+          -h, --help              show this help
+          --version               print the installed version
           --snapshot <id>         read a specific snapshot
           --ref <name>            read a branch or tag
           --where "<col> <op> <value>"   filter (ops: = != < <= > >= ^= for startsWith); repeatable
           --columns <a,b,...>     columns for read (metadata columns like _file, _pos, _row_id allowed)
           --limit <n>             maximum rows for read (default 100)
+
+        Example:
+          iceberg-cs read ./warehouse/orders --columns id,total --limit 10
         """;
 
     public static int Run(string[] args)
     {
-        if (args.Length < 2 || args[0] is "-h" or "--help")
+        if (args.Length == 0 || args[0] is "-h" or "--help")
         {
             Console.WriteLine(Usage);
-            return args.Length == 0 || args[0] is "-h" or "--help" ? 0 : 1;
+            return 0;
+        }
+
+        if (args is ["--version"])
+        {
+            var assembly = typeof(Cli).Assembly;
+            Console.WriteLine(assembly.GetCustomAttribute<AssemblyInformationalVersionAttribute>()?.InformationalVersion
+                ?? assembly.GetName().Version?.ToString());
+            return 0;
+        }
+
+        if (args[0] is not ("describe" or "schema" or "snapshots" or "manifests" or "files" or "read"))
+        {
+            Console.Error.WriteLine($"iceberg-cs: unknown command '{args[0]}'. Run iceberg-cs --help for usage.");
+            return 1;
+        }
+
+        if (args.Length < 2)
+        {
+            Console.Error.WriteLine($"iceberg-cs: {args[0]} requires a table. Run iceberg-cs --help for usage.");
+            return 1;
+        }
+
+        if (args[1] is "-h" or "--help")
+        {
+            Console.WriteLine(Usage);
+            return 0;
         }
 
         try
@@ -52,9 +84,6 @@ internal static partial class Cli
                 case "manifests": Manifests(table, scan); break;
                 case "files": Files(scan); break;
                 case "read": Read(table, scan, columns, limit); break;
-                default:
-                    Console.Error.WriteLine($"unknown command: {args[0]}\n\n{Usage}");
-                    return 1;
             }
 
             return 0;
