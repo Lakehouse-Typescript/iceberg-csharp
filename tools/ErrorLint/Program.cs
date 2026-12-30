@@ -3,10 +3,14 @@ using Microsoft.CodeAnalysis.CSharp;
 using Microsoft.CodeAnalysis.CSharp.Syntax;
 
 var root = Path.GetFullPath(args.Length == 0 ? "." : args[0]);
-var declarations = Directory.EnumerateFiles(Path.Combine(root, "src"), "*.cs", SearchOption.AllDirectories)
+var sources = Directory.EnumerateFiles(Path.Combine(root, "src"), "*.cs", SearchOption.AllDirectories)
     .Where(path => !path.Split(Path.DirectorySeparatorChar).Any(part => part is "bin" or "obj"))
-    .SelectMany(path => CSharpSyntaxTree.ParseText(File.ReadAllText(path), path: path)
-        .GetRoot().DescendantNodes().OfType<ClassDeclarationSyntax>())
+    .Order(StringComparer.Ordinal)
+    .Select(path => CSharpSyntaxTree.ParseText(File.ReadAllText(path), path: path).GetRoot())
+    .ToArray();
+
+Structure.Check(root, sources);
+var declarations = sources.SelectMany(source => source.DescendantNodes().OfType<ClassDeclarationSyntax>())
     .Where(declaration => declaration.Modifiers.Any(SyntaxKind.PublicKeyword))
     .ToArray();
 
@@ -27,7 +31,6 @@ do
 }
 while (changed);
 
-var failures = 0;
 foreach (var declaration in declarations)
 {
     if (!exceptionNames.Contains(declaration.Identifier.ValueText))
@@ -41,9 +44,6 @@ foreach (var declaration in declarations)
         continue;
     }
 
-    Console.Error.WriteLine($"{Path.GetRelativePath(root, location.Path)}:{location.StartLinePosition.Line + 1} " +
+    Console.Error.WriteLine($"{Path.GetRelativePath(root, location.Path)}:{location.StartLinePosition.Line + 1}: warning: " +
         $"{declaration.Identifier.ValueText} belongs in Exceptions.cs");
-    failures++;
 }
-
-return failures == 0 ? 0 : 1;
