@@ -14,6 +14,7 @@ LIBRARIES = ("Iceberg", "Iceberg.Parquet", "Iceberg.Orc", "Iceberg.Puffin", "Ice
 TOOL = "iceberg-cs"
 PACKAGE_DOCUMENTS = {
     "README.md",
+    "LICENSE",
     "FEATURES.md",
     "GUIDE.md",
     "third-party/NOTICE.md",
@@ -68,6 +69,10 @@ def verify(feed: Path, version: str, dotnet: str) -> None:
             missing = PACKAGE_DOCUMENTS.difference(archive.namelist())
             if missing:
                 raise RuntimeError(f"{package} is missing documents: {', '.join(sorted(missing))}")
+            manifest = ElementTree.fromstring(archive.read(f"{package}.nuspec"))
+            license_node = manifest.find("{*}metadata/{*}license")
+            if license_node is None or license_node.get("type") != "expression" or license_node.text != "Apache-2.0":
+                raise RuntimeError(f"{package} must declare the Apache-2.0 license expression")
 
     with tempfile.TemporaryDirectory(prefix="iceberg-packages-") as temporary:
         project = Path(temporary)

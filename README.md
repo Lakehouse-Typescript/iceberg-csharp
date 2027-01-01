@@ -2,7 +2,7 @@
 
 Read and write Apache Iceberg tables from .NET 10. The C# library lets you plan scans, evolve schemas and partition layouts, and apply row-level deletes. Use the CLI to inspect snapshots. The [format guide](https://github.com/Lakehouse-Typescript/iceberg-csharp/blob/main/docs/SPEC_COVERAGE.md) covers Iceberg v1–v3.
 
-.NET 10 SDK · [Quick start](#quick-start) · [CLI](#command-line) · [Features](https://github.com/Lakehouse-Typescript/iceberg-csharp/blob/main/FEATURES.md) · [Documentation](https://github.com/Lakehouse-Typescript/iceberg-csharp/tree/main/docs/) · [Guide](https://github.com/Lakehouse-Typescript/iceberg-csharp/blob/main/GUIDE.md) · [Ecosystem](https://github.com/Lakehouse-Typescript/lakehouse-ecosystem-docs) · [Third-party notices](https://github.com/Lakehouse-Typescript/iceberg-csharp/blob/main/docs/third-party/NOTICE.md)
+.NET 10 SDK · [Quick start](#quick-start) · [CLI](#command-line) · [Features](https://github.com/Lakehouse-Typescript/iceberg-csharp/blob/main/FEATURES.md) · [Documentation](https://github.com/Lakehouse-Typescript/iceberg-csharp/tree/main/docs/) · [Guide](https://github.com/Lakehouse-Typescript/iceberg-csharp/blob/main/GUIDE.md) · [Ecosystem](https://github.com/Lakehouse-Typescript/lakehouse-ecosystem-docs) · [Apache 2.0](LICENSE) · [Third-party notices](https://github.com/Lakehouse-Typescript/iceberg-csharp/blob/main/docs/third-party/NOTICE.md)
 
 ## Quick start
 
