@@ -13,7 +13,7 @@ Legend: ✅ implemented and tested
 | Primitive types, decimal, fixed, uuid, time, timestamp/tz | v1 | ✅ | `Types/`, `Values.cs` |
 | Nested types (struct, list, map) | v1 | ✅ | `Types/`, `Data/Record.cs` |
 | `timestamp_ns`, `timestamptz_ns` (transforms, hashing, bounds, JSON) | v3 | ✅ | `V3TypeTests` |
-| `unknown` (always null, no stats, promotable to any type) | v3 | ✅ | `V3TypeTests` |
+| `unknown` (always null, stats omitted, promotable to any type) | v3 | ✅ | `V3TypeTests` |
 | `variant` binary encoding, JSON, bounds encoding | v3 | ✅ | `Variants/` (parquet-testing corpus) |
 | `variant` shredding: read (all 137 Java cases) and write (`write.parquet.shred-variants`, Java's inference rules) | v3 | ✅ | `Iceberg.Parquet` |
 | `geometry` / `geography` (WKB/WKT, CRS, edge algorithms, bbox bounds; geography bounds only when edge-free) | v3 | ✅ | `Geo/`, `Metrics` |
@@ -82,7 +82,7 @@ Legend: ✅ implemented and tested
 | Avro data files + type mapping | v1 | ✅ | `Avro/AvroFormat.cs` |
 | Parquet data files + type mapping, field ids (parquet-testing corpus vs pyarrow, PyIceberg round trips) | v1 | ✅ | `Iceberg.Parquet` |
 | ORC data files + type mapping, field ids (89-file multi-writer corpus, ORC Java cross-check) | v1 | ✅ | `Iceberg.Orc` |
-| Name mapping for files without field ids | v1 | ✅ | `Mapping/`, format readers |
+| Name mapping for files that omit field IDs | v1 | ✅ | `Mapping/`, format readers |
 | Puffin files, `apache-datasketches-theta-v1` blobs | v1 | ✅ | `Iceberg.Puffin` |
 
 ## Serialization appendices
