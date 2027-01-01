@@ -1,4 +1,5 @@
 using System.Collections.Concurrent;
+using System.Diagnostics.CodeAnalysis;
 using Iceberg.Expressions;
 using Iceberg.Mapping;
 
@@ -111,6 +112,9 @@ public interface IFileFormat
     IFileAppender CreateAppender(Stream output, Schema schema, WriteOptions options);
 }
 
+/// <summary>A registered file format and the assembly that provides its implementation.</summary>
+public sealed record FileFormatRegistration(string Name, string? AssemblyName);
+
 /// <summary>Registry of available file formats.</summary>
 public static class FileFormats
 {
@@ -132,7 +136,20 @@ public static class FileFormats
         return Formats.TryGetValue(name, out f) ? f : throw new NotSupportedException($"File format {name} is not registered; reference the Iceberg.{name[..1]}{name[1..].ToLowerInvariant()} module");
     }
 
-    public static bool TryGet(string name, out IFileFormat? format) => Formats.TryGetValue(name, out format);
+    public static bool TryGet(string name, [NotNullWhen(true)] out IFileFormat? format) => Formats.TryGetValue(name, out format);
+
+    /// <summary>A sorted snapshot of formats and their provider assemblies after loading available modules.</summary>
+    public static IReadOnlyList<FileFormatRegistration> Registrations
+    {
+        get
+        {
+            Modules.EnsureLoaded();
+            return Array.AsReadOnly(Formats.ToArray()
+                .OrderBy(entry => entry.Key, StringComparer.OrdinalIgnoreCase)
+                .Select(entry => new FileFormatRegistration(entry.Key, entry.Value.GetType().Assembly.GetName().Name))
+                .ToArray());
+        }
+    }
 
     /// <summary>A sorted snapshot of registered format names after loading available modules.</summary>
     public static IReadOnlyCollection<string> Registered

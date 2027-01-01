@@ -18,6 +18,17 @@ The table uses Iceberg v2 and partitions events by category and day. The `snapsh
 
 Run `dotnet run --project src/Iceberg.Cli -- --help` for scan options and `dotnet run --project src/Iceberg.Cli -- --version` for the build. Replace `describe` in the quick start with `snapshots` to see all five snapshots. The [shared table example](https://github.com/Lakehouse-Typescript/lakehouse-ecosystem-docs/blob/main/docs/guides/iceberg-local.md) reads one warehouse from three languages.
 
+## Check available file formats
+
+In a project that references `Iceberg`, list the registered formats and the assembly that provides each one.
+
+```csharp
+foreach (var format in Iceberg.Data.FileFormats.Registrations)
+    Console.WriteLine($"{format.Name} from {format.AssemblyName}");
+```
+
+The core library reports `AVRO from Iceberg`. Add [the Parquet module](GUIDE.md#inspect-formats-before-scanning) to see `PARQUET from Iceberg.Parquet` alongside it.
+
 ## Guides
 
 - [Build local NuGet packages](https://github.com/Lakehouse-Typescript/iceberg-csharp/blob/main/GUIDE.md#build-and-test) and [write your first table in C#](https://github.com/Lakehouse-Typescript/iceberg-csharp/blob/main/GUIDE.md#library-examples).

@@ -200,6 +200,8 @@ and full table lifecycles with multiple file formats.
 
 `Iceberg.Data.FileFormats.Registered` discovers available format modules and returns a sorted snapshot of active names, including built-in Avro. Read the property again after registering a custom format.
 
+Use `Iceberg.Data.FileFormats.Registrations` to see which assembly provides each format. Each entry includes its `Name` and `AssemblyName`, such as `PARQUET` and `Iceberg.Parquet`.
+
 ```csharp
 Console.WriteLine(string.Join(", ", Iceberg.Data.FileFormats.Registered));
 ```

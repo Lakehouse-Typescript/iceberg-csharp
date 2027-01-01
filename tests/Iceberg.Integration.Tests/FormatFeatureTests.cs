@@ -24,6 +24,27 @@ public class FormatFeatureTests
         Assert.All(names, name => Assert.True(FileFormats.TryGet(name, out _)));
     }
 
+    [Fact]
+    public void RegistrationsIdentifyTheAssemblyForEachFormat()
+    {
+        var registrations = FileFormats.Registrations;
+        Assert.Equal(FileFormats.Registered, registrations.Select(entry => entry.Name));
+        Assert.Contains(new FileFormatRegistration("AVRO", "Iceberg"), registrations);
+        Assert.Contains(new FileFormatRegistration("PARQUET", "Iceberg.Parquet"), registrations);
+        Assert.Contains(new FileFormatRegistration("ORC", "Iceberg.Orc"), registrations);
+        foreach (var entry in registrations)
+        {
+            if (FileFormats.TryGet(entry.Name, out var format))
+            {
+                Assert.Equal(entry.AssemblyName, format.GetType().Assembly.GetName().Name);
+            }
+            else
+            {
+                Assert.Fail($"Missing format {entry.Name}");
+            }
+        }
+    }
+
     private static readonly Schema Schema = new(
         NestedField.Required(1, "id", IcebergTypes.Long),
         NestedField.Optional(2, "name", IcebergTypes.String));
