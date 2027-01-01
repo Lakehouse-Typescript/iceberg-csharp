@@ -1,5 +1,7 @@
 # Iceberg spec coverage (format v1, v2, v3)
 
+[Project overview](../README.md) · [Quick start](../README.md#quick-start) · [CLI](../README.md#command-line) · [Features](../FEATURES.md) · [Guide](../GUIDE.md)
+
 This matrix tracks the [Iceberg table spec](https://iceberg.apache.org/spec/) for versions 1–3,
 including the Puffin and AES-GCM stream specifications used by v3.
 Views and UDFs have their own specifications. Draft v4 covers relative paths,

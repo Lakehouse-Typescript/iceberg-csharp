@@ -1,6 +1,6 @@
 # Iceberg .NET packages, catalog setup and C# examples
 
-[Project overview and quick start](README.md)
+[Project overview](README.md) · [Quick start](README.md#quick-start) · [CLI](README.md#command-line) · [Features](FEATURES.md)
 
 - [Projects](#projects)
 - [Build and test](#build-and-test)

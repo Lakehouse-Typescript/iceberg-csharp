@@ -1,5 +1,7 @@
 # Third-party notices
 
+[Project overview](../../README.md) · [Quick start](../../README.md#quick-start) · [CLI](../../README.md#command-line) · [Features](../../FEATURES.md) · [Guide](../../GUIDE.md)
+
 The `iceberg-cs` tool package bundles the following compression libraries.
 
 - [K4os.Compression.LZ4 1.3.8](https://github.com/MiloszKrajewski/K4os.Compression.LZ4/releases/tag/1.3.8)

@@ -6,7 +6,7 @@ Read and write Apache Iceberg tables from .NET 10. The C# library lets you plan 
 
 ## Quick start
 
-Try the CLI on the bundled [PyIceberg events table](https://github.com/Lakehouse-Typescript/iceberg-csharp/tree/main/tests/Iceberg.Tests/Fixtures/pyiceberg/warehouse/db/events). Run this command from the repository root with the .NET 10 SDK.
+Inspect the partition layout, snapshot count and named references in the bundled [PyIceberg events table](https://github.com/Lakehouse-Typescript/iceberg-csharp/tree/main/tests/Iceberg.Tests/Fixtures/pyiceberg/warehouse/db/events). Run this command from the repository root with the .NET 10 SDK.
 
 ```sh
 dotnet run --project src/Iceberg.Cli -- describe tests/Iceberg.Tests/Fixtures/pyiceberg/warehouse/db/events
